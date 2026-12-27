@@ -275,6 +275,12 @@
    "section": "applications",
    "order": -1
   },
+  "spice/i2c_rise": {
+   "id": "i2c_rise"
+  },
+  "spice/ws2812_level": {
+   "id": "ws2812_level"
+  },
   "spice/eth_tx": {
    "id": "eth_tx_level",
    "sources": [
@@ -284,7 +290,7 @@
    "bullets": [
     "Question: does the Pmod's line driver reach the 2.2 to 2.8 V peak of the standard?",
     "Typical values give 2.45 V, inside the range.",
-    "The worst corners do not: 1.88 V low and 2.86 V high. The 15 Ω resistors are therefore to be trimmed on the bench.",
+    "The worst corners do not: 1.88 V low and 2.86 V high. The 15 Ω resistors are therefore to be trimmed on the bench, or six gates per leg with a 1 % supply are used (next plot).",
     "Same result as the hand calculation in the Ethernet Pmod design.",
     "Extra, not required by the competition. Netlist: diagrams/06_schematics/spice/eth_tx.cir"
    ]
@@ -370,7 +376,7 @@
    "description": "The RP2350 loads two programs over the host link. Engine 0 sends UART bytes to a second UART of the RP2350, and engine 1 receives the bytes that this UART sends. The picture names the RP2350 pin and the Cleo pin of each wire."
   },
   "eth_pmod": {
-   "description": "The Pmod carries a line driver for transmit, a comparator with hysteresis for receive, and ESD protection. The transformers are in the RJ45 jack."
+   "description": "The Pmod carries two Schmitt buffers and a line driver for transmit, a comparator with hysteresis for receive, and ESD protection. The transformers are in the RJ45 jack."
   },
   "formats": {
    "id": "isa_formats",

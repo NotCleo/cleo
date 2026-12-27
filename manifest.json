@@ -1,5 +1,5 @@
 {
- "count": 150,
+ "count": 187,
  "sections": [
   {
    "key": "concepts",
@@ -572,14 +572,14 @@
     {
      "id": "eth_pmod",
      "title": "Ethernet Pmod: the analog parts between Cleo and the RJ45 jack",
-     "description": "The Pmod carries a line driver for transmit, a comparator with hysteresis for receive, and ESD protection. The transformers are in the RJ45 jack.",
+     "description": "The Pmod carries two Schmitt buffers and a line driver for transmit, a comparator with hysteresis for receive, and ESD protection. The transformers are in the RJ45 jack.",
      "bullets": [
       "Nothing here has been built; amplitudes are calculated in docs/wiring.md 8.3 and 8.4."
      ],
      "light": "img/03_protocols/eth_pmod.light.png",
      "dark": "img/03_protocols/eth_pmod.dark.png",
      "width": 2192,
-     "height": 1764,
+     "height": 1800,
      "sources": [
       {
        "path": "docs/wiring.md#8-ethernet-pmod-parts-and-calculations",
@@ -1155,8 +1155,8 @@
      "title": "Schematic: I2C, SMBus",
      "description": "",
      "bullets": [
-      "Parts: 2 pull-ups to 3.3 V: 4.7 kΩ (400 kHz), 2.2 kΩ for long wires or 1 MHz.",
-      "2.2 kΩ for long wires or 1 MHz."
+      "Parts: 2 pull-ups to 3.3 V: 4.7 kΩ (400 kHz up to 75 pF), 2.2 kΩ (400 kHz up to 161 pF) or 1 kΩ (1 MHz up to 142 pF).",
+      "2.2 kΩ for long wires, 1 kΩ for 1 MHz."
      ],
      "light": "img/06_schematics/i2c_schematic.light.png",
      "dark": "img/06_schematics/i2c_schematic.dark.png",
@@ -1174,8 +1174,8 @@
      "title": "Wiring: I2C, SMBus",
      "description": "",
      "bullets": [
-      "Parts: 2 pull-ups to 3.3 V: 4.7 kΩ (400 kHz), 2.2 kΩ for long wires or 1 MHz.",
-      "2.2 kΩ for long wires or 1 MHz."
+      "Parts: 2 pull-ups to 3.3 V: 4.7 kΩ (400 kHz up to 75 pF), 2.2 kΩ (400 kHz up to 161 pF) or 1 kΩ (1 MHz up to 142 pF).",
+      "2.2 kΩ for long wires, 1 kΩ for 1 MHz."
      ],
      "light": "img/07_wiring/i2c_wiring.light.png",
      "dark": "img/07_wiring/i2c_wiring.dark.png",
@@ -1815,13 +1815,13 @@
      "title": "Schematic: PS/2",
      "description": "",
      "bullets": [
-      "Parts: A pull-up on CLK and on DATA.",
-      "Pads are not 5 V tolerant: pull up to 3.3 V."
+      "Parts: One BSS138 level shifter per line (CLK, DATA): gate to 3.3 V, 10 kΩ to 3.3 V on the pad side, 10 kΩ to 5 V on the device side if the device has none.",
+      "Leave out the 10 kΩ to 5 V if the device has its own pull-ups."
      ],
      "light": "img/06_schematics/ps2_schematic.light.png",
      "dark": "img/06_schematics/ps2_schematic.dark.png",
-     "width": 928,
-     "height": 680,
+     "width": 1418,
+     "height": 810,
      "sources": [
       {
        "path": "docs/spec/programs/ps2_host.s",
@@ -1834,13 +1834,13 @@
      "title": "Wiring: PS/2",
      "description": "",
      "bullets": [
-      "Parts: A pull-up on CLK and on DATA.",
-      "Pads are not 5 V tolerant: pull up to 3.3 V."
+      "Parts: One BSS138 level shifter per line (CLK, DATA): gate to 3.3 V, 10 kΩ to 3.3 V on the pad side, 10 kΩ to 5 V on the device side if the device has none.",
+      "Leave out the 10 kΩ to 5 V if the device has its own pull-ups."
      ],
      "light": "img/07_wiring/ps2_wiring.light.png",
      "dark": "img/07_wiring/ps2_wiring.dark.png",
-     "width": 1902,
-     "height": 1106,
+     "width": 2294,
+     "height": 1158,
      "sources": [
       {
        "path": "docs/spec/programs/ps2_host.s",
@@ -1999,7 +1999,7 @@
      "title": "Schematic: LPC bus, SEGA Maple",
      "description": "",
      "bullets": [
-      "Parts: Pull-ups on LAD[3:0]; Maple: on both lines.",
+      "Parts: 15 kΩ pull-ups on LAD[3:0]; Maple: on both lines.",
       "Maple: uio[6] and uio[7], a pull-up on each."
      ],
      "light": "img/06_schematics/lpc_schematic.light.png",
@@ -2018,12 +2018,12 @@
      "title": "Wiring: LPC bus, SEGA Maple",
      "description": "",
      "bullets": [
-      "Parts: Pull-ups on LAD[3:0]; Maple: on both lines.",
+      "Parts: 15 kΩ pull-ups on LAD[3:0]; Maple: on both lines.",
       "Maple: uio[6] and uio[7], a pull-up on each."
      ],
      "light": "img/07_wiring/lpc_wiring.light.png",
      "dark": "img/07_wiring/lpc_wiring.dark.png",
-     "width": 2016,
+     "width": 2012,
      "height": 1274,
      "sources": [
       {
@@ -2399,13 +2399,13 @@
      "title": "Schematic: USB low speed, device",
      "description": "",
      "bullets": [
-      "Parts: 2 series resistors 27 Ω, 1.5 kΩ from uio[6] to D−, micro-USB connector.",
+      "Parts: Per line 47 Ω in series and 270 pF to GND, 1.5 kΩ from uio[6] to D−, micro-USB connector; for a compliant device a low-speed transceiver (TUSB1106, USB1T11A) and a changed program.",
       "uio[6] = 1: attached; released: detached."
      ],
      "light": "img/06_schematics/usb_dev_schematic.light.png",
      "dark": "img/06_schematics/usb_dev_schematic.dark.png",
-     "width": 1080,
-     "height": 702,
+     "width": 1230,
+     "height": 904,
      "sources": [
       {
        "path": "docs/spec/programs/usb_ls.s",
@@ -2418,12 +2418,12 @@
      "title": "Wiring: USB low speed, device",
      "description": "",
      "bullets": [
-      "Parts: 2 series resistors 27 Ω, 1.5 kΩ from uio[6] to D−, micro-USB connector.",
+      "Parts: Per line 47 Ω in series and 270 pF to GND, 1.5 kΩ from uio[6] to D−, micro-USB connector; for a compliant device a low-speed transceiver (TUSB1106, USB1T11A) and a changed program.",
       "uio[6] = 1: attached; released: detached."
      ],
      "light": "img/07_wiring/usb_dev_wiring.light.png",
      "dark": "img/07_wiring/usb_dev_wiring.dark.png",
-     "width": 1956,
+     "width": 2138,
      "height": 1124,
      "sources": [
       {
@@ -2473,11 +2473,11 @@
      "title": "Schematic: 10BASE-T Ethernet",
      "description": "",
      "bullets": [
-      "Parts: Pmod with line driver, 1 kΩ pull-downs, comparator with hysteresis, RJ45 with magnetics; designed, not built."
+      "Parts: Pmod with 1 kΩ pull-downs, a Schmitt buffer per leg, line driver, comparator with hysteresis, RJ45 with magnetics; designed, not built."
      ],
      "light": "img/06_schematics/eth_schematic.light.png",
      "dark": "img/06_schematics/eth_schematic.dark.png",
-     "width": 2018,
+     "width": 2540,
      "height": 1336,
      "sources": [
       {
@@ -2495,7 +2495,7 @@
      "title": "Wiring: 10BASE-T Ethernet",
      "description": "",
      "bullets": [
-      "Parts: Pmod with line driver, 1 kΩ pull-downs, comparator with hysteresis, RJ45 with magnetics; designed, not built."
+      "Parts: Pmod with 1 kΩ pull-downs, a Schmitt buffer per leg, line driver, comparator with hysteresis, RJ45 with magnetics; designed, not built."
      ],
      "light": "img/07_wiring/eth_wiring.light.png",
      "dark": "img/07_wiring/eth_wiring.dark.png",
@@ -2514,40 +2514,991 @@
     },
     {
      "id": "i2c_rise",
-     "title": "SPICE: I2C rise time for two pull-up values",
+     "title": "SPICE: I2C pull-ups: rise time against bus capacitance",
      "description": "",
      "bullets": [
-      "Question: up to which bus capacitance do 4.7 kΩ and 2.2 kΩ meet the I2C rise-time limits?",
-      "400 kHz (300 ns): about 75 pF with 4.7 kΩ, about 160 pF with 2.2 kΩ.",
-      "100 kHz (1000 ns): about 250 pF with 4.7 kΩ; 2.2 kΩ stays below the limit up to 400 pF.",
-      "Extra, not required by the competition. Netlist: diagrams/06_schematics/spice/i2c_rise.cir"
+      "Which pull-up meets the rise time at 100 kHz, 400 kHz and 1 MHz, and still lets the pad pull the bus low?",
+      "Schematic and netlist: diagrams/06_schematics/spice/i2c_rise.asc and .cir"
      ],
      "light": "img/06_schematics/spice/i2c_rise.light.png",
      "dark": "img/06_schematics/spice/i2c_rise.dark.png",
-     "width": 1383,
-     "height": 788,
+     "width": 1460,
+     "height": 807,
      "sources": [
       {
-       "path": "docs/spec/pins.md",
-       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/spec/pins.md"
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/i2c_rise.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/i2c_rise.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/i2c_rise.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/i2c_rise.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_spi_cs",
+     "title": "SPICE: SPI chip select pull-up",
+     "description": "",
+     "bullets": [
+      "Does CS return to high when the pads are released?",
+      "Schematic and netlist: diagrams/06_schematics/spice/spi_cs.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/spi_cs.light.png",
+     "dark": "img/06_schematics/spice/spi_cs.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/spi_cs.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/spi_cs.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/spi_cs.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/spi_cs.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_qspi",
+     "title": "SPICE: Quad SPI flash: pull-ups on IO2 and IO3",
+     "description": "",
+     "bullets": [
+      "Are /WP and /HOLD high while the flash works with one data line?",
+      "Schematic and netlist: diagrams/06_schematics/spice/qspi.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/qspi.light.png",
+     "dark": "img/06_schematics/spice/qspi.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/qspi.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/qspi.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/qspi.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/qspi.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_sd",
+     "title": "SPICE: SD card: pull-up on MISO",
+     "description": "",
+     "bullets": [
+      "Does the free data line read as 1?",
+      "Schematic and netlist: diagrams/06_schematics/spice/sd.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/sd.light.png",
+     "dark": "img/06_schematics/spice/sd.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/sd.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/sd.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/sd.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/sd.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_hd",
+     "title": "SPICE: Single-wire UART and UPDI: pull-up",
+     "description": "",
+     "bullets": [
+      "Does the line rise within half a bit?",
+      "Schematic and netlist: diagrams/06_schematics/spice/hd.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/hd.light.png",
+     "dark": "img/06_schematics/spice/hd.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/hd.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/hd.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/hd.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/hd.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_iso7816",
+     "title": "SPICE: Smart card I/O: pull-up to 3 V",
+     "description": "",
+     "bullets": [
+      "Is the edge of the I/O contact fast enough?",
+      "Schematic and netlist: diagrams/06_schematics/spice/iso7816.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/iso7816.light.png",
+     "dark": "img/06_schematics/spice/iso7816.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/iso7816.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/iso7816.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/iso7816.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/iso7816.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_can_bench",
+     "title": "SPICE: CAN bench bus: one pull-up",
+     "description": "",
+     "bullets": [
+      "Is the recessive edge fast enough at 500 kbit/s?",
+      "Schematic and netlist: diagrams/06_schematics/spice/can_bench.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/can_bench.light.png",
+     "dark": "img/06_schematics/spice/can_bench.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/can_bench.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/can_bench.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/can_bench.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/can_bench.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_onewire",
+     "title": "SPICE: 1-Wire and DHT22: pull-up",
+     "description": "",
+     "bullets": [
+      "Is the line high before the bit is read?",
+      "Schematic and netlist: diagrams/06_schematics/spice/onewire.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/onewire.light.png",
+     "dark": "img/06_schematics/spice/onewire.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/onewire.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/onewire.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/onewire.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/onewire.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_od_one",
+     "title": "SPICE: SWIM and TM1637: pull-up",
+     "description": "",
+     "bullets": [
+      "Does SWIM rise within one sampling period?",
+      "Schematic and netlist: diagrams/06_schematics/spice/od_one.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/od_one.light.png",
+     "dark": "img/06_schematics/spice/od_one.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/od_one.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/od_one.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/od_one.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/od_one.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_swd",
+     "title": "SPICE: SWD: pull-up on SWDIO",
+     "description": "",
+     "bullets": [
+      "Does the line stay high while nobody drives it?",
+      "Schematic and netlist: diagrams/06_schematics/spice/swd.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/swd.light.png",
+     "dark": "img/06_schematics/spice/swd.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/swd.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/swd.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/swd.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/swd.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_mdio",
+     "title": "SPICE: MDIO: pull-up",
+     "description": "",
+     "bullets": [
+      "Does the line rise within one clock of MDC?",
+      "Schematic and netlist: diagrams/06_schematics/spice/mdio.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/mdio.light.png",
+     "dark": "img/06_schematics/spice/mdio.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/mdio.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/mdio.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/mdio.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/mdio.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_lpc",
+     "title": "SPICE: LPC and Maple: pull-ups",
+     "description": "",
+     "bullets": [
+      "What does a released line do?",
+      "Schematic and netlist: diagrams/06_schematics/spice/lpc.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/lpc.light.png",
+     "dark": "img/06_schematics/spice/lpc.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/lpc.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/lpc.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/lpc.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/lpc.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_cec",
+     "title": "SPICE: HDMI-CEC: pull-up and series resistor",
+     "description": "",
+     "bullets": [
+      "Are the edge and the low level inside the limits of the bus?",
+      "Schematic and netlist: diagrams/06_schematics/spice/cec.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/cec.light.png",
+     "dark": "img/06_schematics/spice/cec.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/cec.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/cec.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/cec.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/cec.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_ps2",
+     "title": "SPICE: PS/2: MOSFET level shifter per line",
+     "description": "",
+     "bullets": [
+      "Does the shifter keep 5 V away from the pad and pass a low in both directions?",
+      "Schematic and netlist: diagrams/06_schematics/spice/ps2.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/ps2.light.png",
+     "dark": "img/06_schematics/spice/ps2.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/ps2.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/ps2.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/ps2.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/ps2.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_mii",
+     "title": "SPICE: MII: pull-down on TX_EN",
+     "description": "",
+     "bullets": [
+      "Does the PHY see no frame while the pads are released?",
+      "Schematic and netlist: diagrams/06_schematics/spice/mii.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/mii.light.png",
+     "dark": "img/06_schematics/spice/mii.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/mii.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/mii.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/mii.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/mii.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_rs485",
+     "title": "SPICE: RS-485: termination and bias, 100 m of cable",
+     "description": "",
+     "bullets": [
+      "Is the bus level safe while driven and while idle?",
+      "Schematic and netlist: diagrams/06_schematics/spice/rs485.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/rs485.light.png",
+     "dark": "img/06_schematics/spice/rs485.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/rs485.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/rs485.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/rs485.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/rs485.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_rs422",
+     "title": "SPICE: RS-422: termination at the receiver, 50 m of cable",
+     "description": "",
+     "bullets": [
+      "Does the encoder pair arrive with enough level?",
+      "Schematic and netlist: diagrams/06_schematics/spice/rs422.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/rs422.light.png",
+     "dark": "img/06_schematics/spice/rs422.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/rs422.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/rs422.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/rs422.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/rs422.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_can",
+     "title": "SPICE: CAN with a transceiver: termination and TXD pull-up, 20 m of cable",
+     "description": "",
+     "bullets": [
+      "Are dominant and recessive inside the levels of the bus?",
+      "Schematic and netlist: diagrams/06_schematics/spice/can.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/can.light.png",
+     "dark": "img/06_schematics/spice/can.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/can.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/can.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/can.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/can.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_spw",
+     "title": "SPICE: LVDS pair of a SpaceWire link, 10 m of cable",
+     "description": "",
+     "bullets": [
+      "Is the pair inside the LVDS levels at the receiver?",
+      "Schematic and netlist: diagrams/06_schematics/spice/spw.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/spw.light.png",
+     "dark": "img/06_schematics/spice/spw.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/spw.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/spw.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/spw.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/spw.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_rs232",
+     "title": "SPICE: RS-232: driver level and slope at the worst load",
+     "description": "",
+     "bullets": [
+      "Does the line reach 5 V, and is it slow enough?",
+      "Schematic and netlist: diagrams/06_schematics/spice/rs232.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/rs232.light.png",
+     "dark": "img/06_schematics/spice/rs232.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/rs232.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/rs232.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/rs232.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/rs232.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_lin",
+     "title": "SPICE: LIN: controller pull-up of 1 kΩ",
+     "description": "",
+     "bullets": [
+      "Is the rising edge right for 19.2 kbit/s?",
+      "Schematic and netlist: diagrams/06_schematics/spice/lin.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/lin.light.png",
+     "dark": "img/06_schematics/spice/lin.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/lin.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/lin.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/lin.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/lin.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_j1850",
+     "title": "SPICE: SAE J1850 VPW: bus driver and receive divider",
+     "description": "",
+     "bullets": [
+      "Are the bus level and the level at the pad right?",
+      "Schematic and netlist: diagrams/06_schematics/spice/j1850.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/j1850.light.png",
+     "dark": "img/06_schematics/spice/j1850.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/j1850.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/j1850.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/j1850.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/j1850.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_midi",
+     "title": "SPICE: MIDI: current loop at 3.3 V",
+     "description": "",
+     "bullets": [
+      "Do 5 mA flow, and is the opto-isolator output fast enough?",
+      "Schematic and netlist: diagrams/06_schematics/spice/midi.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/midi.light.png",
+     "dark": "img/06_schematics/spice/midi.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/midi.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/midi.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/midi.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/midi.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_irda",
+     "title": "SPICE: IrDA transceiver: supply filter for the LED pulses",
+     "description": "",
+     "bullets": [
+      "Does the supply of the transceiver stay high enough?",
+      "Schematic and netlist: diagrams/06_schematics/spice/irda.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/irda.light.png",
+     "dark": "img/06_schematics/spice/irda.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/irda.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/irda.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/irda.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/irda.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_ir",
+     "title": "SPICE: Infrared: LED driver and receiver module",
+     "description": "",
+     "bullets": [
+      "Does the LED get its 100 mA, and how much does the pad give?",
+      "Schematic and netlist: diagrams/06_schematics/spice/ir.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/ir.light.png",
+     "dark": "img/06_schematics/spice/ir.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/ir.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/ir.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/ir.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/ir.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_dali",
+     "title": "SPICE: DALI: isolated transmitter and receiver",
+     "description": "",
+     "bullets": [
+      "Are the bus levels right, and is the receiver threshold between 6.5 and 9.5 V?",
+      "Schematic and netlist: diagrams/06_schematics/spice/dali.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/dali.light.png",
+     "dark": "img/06_schematics/spice/dali.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/dali.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/dali.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/dali.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/dali.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_psi5",
+     "title": "SPICE: PSI5: current sender and comparator",
+     "description": "",
+     "bullets": [
+      "Does the sender add 26 mA, whatever the bus voltage is?",
+      "Schematic and netlist: diagrams/06_schematics/spice/psi5.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/psi5.light.png",
+     "dark": "img/06_schematics/spice/psi5.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/psi5.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/psi5.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/psi5.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/psi5.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_rfid",
+     "title": "SPICE: EM4100: envelope detector and comparator",
+     "description": "",
+     "bullets": [
+      "Does the detector follow the bits and not the carrier?",
+      "Schematic and netlist: diagrams/06_schematics/spice/rfid.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/rfid.light.png",
+     "dark": "img/06_schematics/spice/rfid.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/rfid.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/rfid.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/rfid.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/rfid.cir"
+      }
+     ]
+    },
+    {
+     "id": "ws2812_level",
+     "title": "SPICE: WS2812: data level and supply of a 5 V strip",
+     "description": "",
+     "bullets": [
+      "Does the strip see a 1, and does its supply hold?",
+      "Schematic and netlist: diagrams/06_schematics/spice/ws2812_level.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/ws2812_level.light.png",
+     "dark": "img/06_schematics/spice/ws2812_level.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/ws2812_level.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/ws2812_level.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/ws2812_level.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/ws2812_level.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_buf5",
+     "title": "SPICE: 5 V output with a 74AHCT buffer",
+     "description": "",
+     "bullets": [
+      "Does the buffer give a clean 5 V edge?",
+      "Schematic and netlist: diagrams/06_schematics/spice/buf5.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/buf5.light.png",
+     "dark": "img/06_schematics/spice/buf5.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/buf5.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/buf5.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/buf5.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/buf5.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_div5",
+     "title": "SPICE: Divider from 5 V to a pad",
+     "description": "",
+     "bullets": [
+      "Is the pad safe at 5.5 V and still a 1 at 4.5 V?",
+      "Schematic and netlist: diagrams/06_schematics/spice/div5.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/div5.light.png",
+     "dark": "img/06_schematics/spice/div5.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/div5.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/div5.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/div5.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/div5.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_wiegand",
+     "title": "SPICE: Wiegand output: open collector with NPN",
+     "description": "",
+     "bullets": [
+      "Are the pulses at the panel clean after 100 m of cable?",
+      "Schematic and netlist: diagrams/06_schematics/spice/wiegand.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/wiegand.light.png",
+     "dark": "img/06_schematics/spice/wiegand.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/wiegand.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/wiegand.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/wiegand.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/wiegand.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_i2s",
+     "title": "SPICE: I2S: direct connection at 3.3 V",
+     "description": "",
+     "bullets": [
+      "Is the bit clock clean at the module?",
+      "Schematic and netlist: diagrams/06_schematics/spice/i2s.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/i2s.light.png",
+     "dark": "img/06_schematics/spice/i2s.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/i2s.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/i2s.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/i2s.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/i2s.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_spdif",
+     "title": "SPICE: S/PDIF on coax: level, impedance and receiver",
+     "description": "",
+     "bullets": [
+      "Is the level 0.5 V into 75 Ω, and does the receiver give a clean edge?",
+      "Schematic and netlist: diagrams/06_schematics/spice/spdif.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/spdif.light.png",
+     "dark": "img/06_schematics/spice/spdif.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/spdif.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/spdif.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/spdif.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/spdif.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_usb_dev",
+     "title": "SPICE: USB low-speed device: pull-up, series resistors and edge capacitors",
+     "description": "",
+     "bullets": [
+      "Is the device detected, and are the edges inside 75 to 300 ns?",
+      "Schematic and netlist: diagrams/06_schematics/spice/usb_dev.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/usb_dev.light.png",
+     "dark": "img/06_schematics/spice/usb_dev.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/usb_dev.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/usb_dev.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/usb_dev.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/usb_dev.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_usb_host",
+     "title": "SPICE: USB low-speed host: pull-downs",
+     "description": "",
+     "bullets": [
+      "Can the host tell an empty socket from a low-speed device?",
+      "Schematic and netlist: diagrams/06_schematics/spice/usb_host.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/usb_host.light.png",
+     "dark": "img/06_schematics/spice/usb_host.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/usb_host.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/usb_host.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/usb_host.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/usb_host.cir"
       }
      ]
     },
     {
      "id": "eth_tx_level",
-     "title": "SPICE: 10BASE-T transmit level on 100 Ω",
+     "title": "SPICE: 10BASE-T transmit: level at the RJ45",
      "description": "",
      "bullets": [
       "Question: does the Pmod's line driver reach the 2.2 to 2.8 V peak of the standard?",
       "Typical values give 2.45 V, inside the range.",
-      "The worst corners do not: 1.88 V low and 2.86 V high. The 15 Ω resistors are therefore to be trimmed on the bench.",
+      "The worst corners do not: 1.88 V low and 2.86 V high. The 15 Ω resistors are therefore to be trimmed on the bench, or six gates per leg with a 1 % supply are used (next plot).",
       "Same result as the hand calculation in the Ethernet Pmod design.",
       "Extra, not required by the competition. Netlist: diagrams/06_schematics/spice/eth_tx.cir"
      ],
      "light": "img/06_schematics/spice/eth_tx.light.png",
      "dark": "img/06_schematics/spice/eth_tx.dark.png",
-     "width": 1383,
-     "height": 788,
+     "width": 1460,
+     "height": 807,
      "sources": [
       {
        "path": "docs/wiring.md#10-spice-plots",
@@ -2560,23 +3511,83 @@
      ]
     },
     {
-     "id": "ws2812_level",
-     "title": "SPICE: WS2812 data level at a 5 V strip",
+     "id": "spice_eth_tx_corners",
+     "title": "SPICE: 10BASE-T transmit: six gates per leg and a 1 % supply",
      "description": "",
      "bullets": [
-      "Question: why the 74AHCT1G125?",
-      "A 5 V strip needs 3.5 V for a 1. A 3.3 V pad stays below that; the buffer reaches 5 V.",
-      "Assumed: 25 Ω outputs and 100 pF of wire and input capacitance.",
-      "Extra, not required by the competition. Netlist: diagrams/06_schematics/spice/ws2812_level.cir"
+      "Does the level stay inside 2.2 to 2.8 V at every corner?",
+      "Schematic and netlist: diagrams/06_schematics/spice/eth_tx_corners.asc and .cir"
      ],
-     "light": "img/06_schematics/spice/ws2812_level.light.png",
-     "dark": "img/06_schematics/spice/ws2812_level.dark.png",
-     "width": 1383,
-     "height": 788,
+     "light": "img/06_schematics/spice/eth_tx_corners.light.png",
+     "dark": "img/06_schematics/spice/eth_tx_corners.dark.png",
+     "width": 1460,
+     "height": 807,
      "sources": [
       {
-       "path": "docs/spec/pins.md",
-       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/spec/pins.md"
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/eth_tx_corners.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/eth_tx_corners.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/eth_tx_corners.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/eth_tx_corners.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_eth_pulldown",
+     "title": "SPICE: 10BASE-T transmit: pull-down and Schmitt buffer at the driver inputs",
+     "description": "",
+     "bullets": [
+      "How fast does a pulse end when Cleo releases the pins, and is the edge at U1 fast enough?",
+      "Schematic and netlist: diagrams/06_schematics/spice/eth_pulldown.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/eth_pulldown.light.png",
+     "dark": "img/06_schematics/spice/eth_pulldown.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/eth_pulldown.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/eth_pulldown.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/eth_pulldown.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/eth_pulldown.cir"
+      }
+     ]
+    },
+    {
+     "id": "spice_eth_rx",
+     "title": "SPICE: 10BASE-T receive: comparator window",
+     "description": "",
+     "bullets": [
+      "At which levels does the output switch?",
+      "Schematic and netlist: diagrams/06_schematics/spice/eth_rx.asc and .cir"
+     ],
+     "light": "img/06_schematics/spice/eth_rx.light.png",
+     "dark": "img/06_schematics/spice/eth_rx.dark.png",
+     "width": 1460,
+     "height": 807,
+     "sources": [
+      {
+       "path": "docs/wiring.md#9-schematics-and-wiring-guides",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/wiring.md#9-schematics-and-wiring-guides"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/eth_rx.asc",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/eth_rx.asc"
+      },
+      {
+       "path": "diagrams/06_schematics/spice/eth_rx.cir",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/diagrams/06_schematics/spice/eth_rx.cir"
       }
      ]
     }

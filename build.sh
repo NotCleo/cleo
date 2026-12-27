@@ -135,7 +135,9 @@ order = [k for k, _ in cfg["sections"]]
 sections = {k: dict(key=k, title=t, items=[]) for k, t in cfg["sections"]}
 video, warn = [], []
 for r in reg:
-    o = over.get(r["folder"].split("/")[-1] + "/" + r["name"]) or over.get(r["name"], {})   # "spice/eth_tx": two pictures with one name
+    spice = r["folder"].endswith("/spice")
+    o = over.get("spice/" + r["name"], {}) if spice else over.get(r["name"], {})   # a circuit may have the name of a protocol diagram
+    ident = o.get("id") or ("spice_" if spice else "") + r["name"]
     key = re.sub(r"^\d+_", "", r["folder"])
     key = o.get("section") or cfg.get("folder_section", {}).get(key, key)
     if key not in sections:
@@ -151,6 +153,8 @@ for r in reg:
     text = r.get("sources") if isinstance(r.get("sources"), str) else ""
     paths = o.get("sources") or ([r["source"]] if r.get("source") else []) or text_sources(text) or \
         [f"docs/spec/programs/{p}" for p in dict.fromkeys(re.findall(r"\b(\w+\.s)\b", r["title"]))]
+    if spice and not o.get("sources"):
+        paths = ["docs/wiring.md#9-schematics-and-wiring-guides"] + [f"diagrams/{r['folder']}/{r['name']}{x}" for x in (".asc", ".cir")]
     paths = [section_of(text, p, o.get("doc_section", {}).get(p)) if p.endswith(".md") else p for p in dict.fromkeys(paths)]
     paths = list(dict.fromkeys(docs.get(p, p) for p in paths))
     for path in list(paths):
@@ -164,10 +168,10 @@ for r in reg:
     w, h = size(out["light"])
     title = text_fix(o.get("title") or r["title"])
     bullets = [text_fix(b) for b in o.get("bullets") or notes(r)]
-    sections[key]["items"].append(dict(id=o.get("id") or r["name"], title=title,
+    sections[key]["items"].append(dict(id=ident, title=title,
                                        description=text_fix(o.get("description") or r.get("description") or ("" if bullets else first_step(r))),
                                        bullets=bullets, light=out["light"], dark=out["dark"], width=w, height=h, sources=srcs))
-    video.append((o.get("id") or r["name"], out["light"], title))
+    video.append((ident, out["light"], title))
 for sec in sections.values():
     sec["items"].sort(key=lambda it: over.get(it["id"], {}).get("order", 0))  # stable: registry order otherwise
 manifest_count = len(video)

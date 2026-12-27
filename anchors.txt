@@ -619,9 +619,46 @@ usb_host_schematic	diagram	Schematic: USB low speed, host
 usb_host_wiring	diagram	Wiring: USB low speed, host
 eth_schematic	diagram	Schematic: 10BASE-T Ethernet
 eth_wiring	diagram	Wiring: 10BASE-T Ethernet
-i2c_rise	diagram	SPICE: I2C rise time for two pull-up values
-eth_tx_level	diagram	SPICE: 10BASE-T transmit level on 100 Ω
-ws2812_level	diagram	SPICE: WS2812 data level at a 5 V strip
+i2c_rise	diagram	SPICE: I2C pull-ups: rise time against bus capacitance
+spice_spi_cs	diagram	SPICE: SPI chip select pull-up
+spice_qspi	diagram	SPICE: Quad SPI flash: pull-ups on IO2 and IO3
+spice_sd	diagram	SPICE: SD card: pull-up on MISO
+spice_hd	diagram	SPICE: Single-wire UART and UPDI: pull-up
+spice_iso7816	diagram	SPICE: Smart card I/O: pull-up to 3 V
+spice_can_bench	diagram	SPICE: CAN bench bus: one pull-up
+spice_onewire	diagram	SPICE: 1-Wire and DHT22: pull-up
+spice_od_one	diagram	SPICE: SWIM and TM1637: pull-up
+spice_swd	diagram	SPICE: SWD: pull-up on SWDIO
+spice_mdio	diagram	SPICE: MDIO: pull-up
+spice_lpc	diagram	SPICE: LPC and Maple: pull-ups
+spice_cec	diagram	SPICE: HDMI-CEC: pull-up and series resistor
+spice_ps2	diagram	SPICE: PS/2: MOSFET level shifter per line
+spice_mii	diagram	SPICE: MII: pull-down on TX_EN
+spice_rs485	diagram	SPICE: RS-485: termination and bias, 100 m of cable
+spice_rs422	diagram	SPICE: RS-422: termination at the receiver, 50 m of cable
+spice_can	diagram	SPICE: CAN with a transceiver: termination and TXD pull-up, 20 m of cable
+spice_spw	diagram	SPICE: LVDS pair of a SpaceWire link, 10 m of cable
+spice_rs232	diagram	SPICE: RS-232: driver level and slope at the worst load
+spice_lin	diagram	SPICE: LIN: controller pull-up of 1 kΩ
+spice_j1850	diagram	SPICE: SAE J1850 VPW: bus driver and receive divider
+spice_midi	diagram	SPICE: MIDI: current loop at 3.3 V
+spice_irda	diagram	SPICE: IrDA transceiver: supply filter for the LED pulses
+spice_ir	diagram	SPICE: Infrared: LED driver and receiver module
+spice_dali	diagram	SPICE: DALI: isolated transmitter and receiver
+spice_psi5	diagram	SPICE: PSI5: current sender and comparator
+spice_rfid	diagram	SPICE: EM4100: envelope detector and comparator
+ws2812_level	diagram	SPICE: WS2812: data level and supply of a 5 V strip
+spice_buf5	diagram	SPICE: 5 V output with a 74AHCT buffer
+spice_div5	diagram	SPICE: Divider from 5 V to a pad
+spice_wiegand	diagram	SPICE: Wiegand output: open collector with NPN
+spice_i2s	diagram	SPICE: I2S: direct connection at 3.3 V
+spice_spdif	diagram	SPICE: S/PDIF on coax: level, impedance and receiver
+spice_usb_dev	diagram	SPICE: USB low-speed device: pull-up, series resistors and edge capacitors
+spice_usb_host	diagram	SPICE: USB low-speed host: pull-downs
+eth_tx_level	diagram	SPICE: 10BASE-T transmit: level at the RJ45
+spice_eth_tx_corners	diagram	SPICE: 10BASE-T transmit: six gates per leg and a 1 % supply
+spice_eth_pulldown	diagram	SPICE: 10BASE-T transmit: pull-down and Schmitt buffer at the driver inputs
+spice_eth_rx	diagram	SPICE: 10BASE-T receive: comparator window
 s01_toolchain	diagram	Toolchain: from a .s program to a checked image and its three users
 s02_host_stack	diagram	Host stack: from the PC through the RP2350 to a device
 s03_new_protocol	diagram	New protocol: from the template to the board, without a change to the chip

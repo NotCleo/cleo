@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cleo demo video: stills</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+  body { margin: 0 auto; max-width: 1400px; padding: 32px 24px 80px; background: #151413; color: #ecebe8; font: 17px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1 { font-size: 28px; margin: 0 0 8px; }
+  h2 { font-size: 21px; margin: 44px 0 4px; }
+  p { color: #a8a59e; max-width: 85ch; margin: 0 0 14px; }
+  img { display: block; width: 100%; height: auto; border: 1px solid #34322f; border-radius: 10px; }
+  a { color: #e08a62; }
+</style>
+</head>
+<body>
+<h1>Cleo demo video: six stills</h1>
+<p>Frames of the planned video, drawn by its render script. Log lines and waveforms are recordings of the JS-PE tools and the simulator. The chip has not been made. Click a picture for full size.</p>
+<h2>Scene 2: power on</h2>
+<p>The board opens up. On the right, the lines of the host script as they run, with the simulated clock.</p>
+<a href="stills/scene2.png"><img src="stills/scene2.png" width="1920" height="1080" alt="Demo board with lifted breakout board and opened chip, script log on the right"></a>
+<h2>Scene 3: board, chip, die, blocks</h2>
+<p>End of the zoom. Each block leaves its place on the die and becomes a box of the diagram.</p>
+<a href="stills/scene3.png"><img src="stills/scene3.png" width="1920" height="1080" alt="Layout map of the die next to the block diagram"></a>
+<h2>Scene 4: assemble and load</h2>
+<p>The words arrive in the memory at the moment their log lines appear.</p>
+<a href="stills/scene4.png"><img src="stills/scene4.png" width="1920" height="1080" alt="Bytes on the host link filling the program memory, assembler and loader log on the right"></a>
+<h2>Scene 5: UART echo</h2>
+<p>The partner sends a line, engine 1 receives it, the host reads it byte by byte.</p>
+<a href="stills/scene5.png"><img src="stills/scene5.png" width="1920" height="1080" alt="UART bytes between the RP2350 and Cleo with waveforms, script log on the right"></a>
+<h2>Scene 6: sensor with a stretched clock</h2>
+<p>Cleo holds the clock low on read 3 only.</p>
+<a href="stills/scene6.png"><img src="stills/scene6.png" width="1920" height="1080" alt="I2C bench with the clock wire held low, scenario file and run log on the right"></a>
+<h2>Scene 8: a new protocol</h2>
+<p>The template with twice the bit rate, at the RTL test. Both traces are recorded, the lower one from the Verilog simulation.</p>
+<a href="stills/scene8.png"><img src="stills/scene8.png" width="1920" height="1080" alt="Seven steps from template to running program, equal simulator and RTL waveforms, commands on the right"></a>
+</body>
+</html>

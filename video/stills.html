@@ -16,14 +16,17 @@
 </style>
 </head>
 <body>
-<h1>Cleo demo video: six stills</h1>
-<p>Frames of the planned video, drawn by its render script. Log lines and waveforms are recordings of the JS-PE tools and the simulator. The chip has not been made. Click a picture for full size.</p>
+<h1>Cleo demo video: stills</h1>
+<p>Frames of the planned video, drawn by its render script. Log lines and waveforms are recordings of the JS-PE tools and the simulator; lines that the script decodes from a recording are marked as decoded or traced. No text is smaller than 20 px at 1080p. The chip has not been made. Click a picture for full size.</p>
+<h2>Scene 1: title</h2>
+<p>The title card. The three lines are recorded UART, SPI and I2C signals of scene 7.</p>
+<a href="stills/scene1.png"><img src="stills/scene1.png" width="1920" height="1080" alt="Title card: Cleo, Semper Mutans, Semper Idem, opened chip and three recorded waveforms"></a>
 <h2>Scene 2: power on</h2>
 <p>The board opens up. On the right, the lines of the host script as they run, with the simulated clock.</p>
 <a href="stills/scene2.png"><img src="stills/scene2.png" width="1920" height="1080" alt="Demo board with lifted breakout board and opened chip, script log on the right"></a>
 <h2>Scene 3: board, chip, die, blocks</h2>
-<p>End of the zoom. Each block leaves its place on the die and becomes a box of the diagram.</p>
-<a href="stills/scene3.png"><img src="stills/scene3.png" width="1920" height="1080" alt="Layout map of the die next to the block diagram"></a>
+<p>End of the zoom. Each block leaves its place on the die and becomes a box of the diagram, with the data paths of the architecture page.</p>
+<a href="stills/scene3.png"><img src="stills/scene3.png" width="1920" height="1080" alt="Layout map of the die with block names next to the block diagram with its data paths"></a>
 <h2>Scene 4: assemble and load</h2>
 <p>The words arrive in the memory at the moment their log lines appear.</p>
 <a href="stills/scene4.png"><img src="stills/scene4.png" width="1920" height="1080" alt="Bytes on the host link filling the program memory, assembler and loader log on the right"></a>
@@ -31,10 +34,18 @@
 <p>The partner sends a line, engine 1 receives it, the host reads it byte by byte.</p>
 <a href="stills/scene5.png"><img src="stills/scene5.png" width="1920" height="1080" alt="UART bytes between the RP2350 and Cleo with waveforms, script log on the right"></a>
 <h2>Scene 6: sensor with a stretched clock</h2>
-<p>Cleo holds the clock low on read 3 only.</p>
-<a href="stills/scene6.png"><img src="stills/scene6.png" width="1920" height="1080" alt="I2C bench with the clock wire held low, scenario file and run log on the right"></a>
-<h2>Scene 8: a new protocol</h2>
-<p>The template with twice the bit rate, at the RTL test. Both traces are recorded, the lower one from the Verilog simulation.</p>
+<p>Cleo holds the clock low on read 3 only. The driver has its own supply and shares GND.</p>
+<a href="stills/scene6.png"><img src="stills/scene6.png" width="1920" height="1080" alt="I2C bench with both supply wires and the clock wire held low, scenario file and run log on the right"></a>
+<h2>Scene 7: one chip, three programs</h2>
+<p>Three devices stay wired. The SPI pads are released (dashed) before the I2C program starts.</p>
+<a href="stills/scene7.png"><img src="stills/scene7.png" width="1920" height="1080" alt="Breadboard with UART, SPI and I2C device, pad states, waveforms and the calls of the host library"></a>
+<h2>Scene 8: a new protocol: edit and assemble</h2>
+<p>The template with twice the bit rate, with the full diff.</p>
+<a href="stills/scene8_edit.png"><img src="stills/scene8_edit.png" width="1920" height="1080" alt="Program source with its assembled words, commands and diff on the right"></a>
+<h2>Scene 8: a new protocol: RTL test</h2>
+<p>Both traces are recorded, the lower one from the Verilog simulation.</p>
 <a href="stills/scene8.png"><img src="stills/scene8.png" width="1920" height="1080" alt="Seven steps from template to running program, equal simulator and RTL waveforms, commands on the right"></a>
+<h2>Scene 9: end card</h2>
+<a href="stills/scene9.png"><img src="stills/scene9.png" width="1920" height="1080" alt="End card with the addresses of the source and the gallery and the start page"></a>
 </body>
 </html>

@@ -98,10 +98,18 @@ def inv(v, pts):
 
 
 # ---- 2D
+MIN = 20                                                   # smallest text, in px of the finished frame
+SMALL = {}                                                 # what was drawn smaller: text -> px (render.py check)
+
+
 def text(c, x, y, s, size=24, color=TEXT, w="r", a=1.0, align="l"):
     # y = baseline
     if a <= 0 or not s:
         return 0
+    m = c.getTotalMatrix()
+    px = size * math.sqrt(abs(m.getScaleX() * m.getScaleY() - m.getSkewX() * m.getSkewY()))
+    if px < MIN - 0.05:
+        SMALL[s] = min(px, SMALL.get(s, 99))
     n = tw(s, size, w)
     c.drawString(s, x - (n if align == "r" else n / 2 if align == "c" else 0), y, font(size, w), fill(color, a))
     return n
@@ -113,6 +121,15 @@ def rr(c, x, y, w, h, r, f=None, s=None, sw=1.5, fa=1.0, sa=1.0, blur=0, dash=No
         c.drawRRect(q, fill(f, fa, blur))
     if s:
         c.drawRRect(q, pen(s, sw, sa, dash=dash))
+
+
+def halo(c, x, y, s, size=20, color="#FFFFFF", w="s", a=1.0, align="c", edge="#0B0D10"):
+    # text over a picture
+    if a <= 0:
+        return
+    x -= tw(s, size, w) * {"l": 0, "c": 0.5, "r": 1}[align]
+    c.drawString(s, x, y, font(size, w), pen(edge, 5, 0.85 * a))
+    text(c, x, y, s, size, color, w, a)
 
 
 def line(c, pts, color, w=2, a=1.0, blur=0, dash=None):
@@ -168,20 +185,21 @@ def panel(c, x, y, w, h, title, k=1.0, tag=None):
     rr(c, x, y, w, 46, 14, "#2A2826", None, fa=k)
     c.drawRect(skia.Rect.MakeXYWH(x, y + 30, w, 16), fill("#2A2826", k))
     line(c, [(x, y + 46), (x + w, y + 46)], LINE, 1.5, k)
-    text(c, x + 20, y + 31, title, 19, SUB, "m", k)
+    text(c, x + 20, y + 32, title, 22, SUB, "m", k)
     if tag:
-        text(c, x + w - 20, y + 31, tag, 17, MUTED, "r", k, "r")
+        text(c, x + w - 20, y + 31, tag, 20, MUTED, "r", k, "r")
 
 
-def console(c, x, y, w, h, t, entries, size=19, lh=28, fresh=0.6):
+def console(c, x, y, w, h, t, entries, size=20, lh=28, fresh=0.6):
+    # colour "rule": not a log line but a heading of ours, set in the text font with a line
     cols = int((w - 40) / tw("0", size, "mono"))
     rows = []
     for e in entries:
         if e[0] > t:
             break
         parts = e[2] if isinstance(e[2], list) else None
-        if parts:
-            rows.append((e[0], parts))
+        if parts or e[2] == "rule":
+            rows.append((e[0], parts or [(e[1], "rule")]))
         else:
             for i, s in enumerate(wrap(e[1], cols, e[3] if len(e) > 3 else 4)):
                 rows.append((e[0], [(s, e[2])]))
@@ -199,6 +217,10 @@ def console(c, x, y, w, h, t, entries, size=19, lh=28, fresh=0.6):
                 c.drawRect(skia.Rect.MakeXYWH(x + 2, yy - lh + 7, w - 4, lh), fill(ACC, 0.13 * clamp(1 - (t - at) / fresh)))
             xx = x + 20
             for s, cc in parts:
+                if cc == "rule":
+                    xx += text(c, xx, yy, s, 20, ACC, "m", clamp(2 * k - 1)) + 14
+                    line(c, [(xx, yy - 7), (x + w - 20, yy - 7)], ACC, 1.4, 0.6 * k)
+                    continue
                 b = cc.startswith("*")
                 xx += text(c, xx, yy, s, size, cc.lstrip("*"), "monob" if b else "mono", clamp(2 * k - 1))
     c.restore()
@@ -253,7 +275,7 @@ def uart(ed, bt, t0=0, t1=1 << 60, esc=False):
     return out
 
 
-def chips(c, x, y, w, h, items, t0, t1, color, now=None, size=17):
+def chips(c, x, y, w, h, items, t0, t1, color, now=None, size=20):
     # decoded bytes as boxes over their time span: (start, end, label)
     for a, b, s in items:
         if b < t0 or a > t1 or now is not None and a > now:
@@ -309,6 +331,10 @@ class Scene3:
         self.poly([(X, y, z), (X, Y, z), (X, Y, Z), (X, y, Z)], side, a, edge, sw)
         self.poly([(x, y, Z), (X, y, Z), (X, Y, Z), (x, Y, Z)], top, a, edge, sw)
 
+    def mm(self):
+        # px of 1 mm on a horizontal plane (geometric mean of both directions)
+        return self.cam.s * math.sqrt(self.cam.sb)
+
     def plane(self, x, y, z):
         # canvas matrix whose unit is 1 mm on the plane z, origin (x, y)
         o, i, j = self.cam(x, y, z), self.cam(x + 1, y, z), self.cam(x, y + 1, z)
@@ -316,9 +342,15 @@ class Scene3:
         m.setAll(i[0] - o[0], j[0] - o[0], o[0], i[1] - o[1], j[1] - o[1], o[1], 0, 0, 1)
         return m
 
-    def label(self, x, y, z, s, size, color, w="s", a=1.0):
-        # text lying on the plane, size in mm, centred
+    def label(self, x, y, z, s, size, color, w="s", a=1.0, fit=99, high=99, flat=False):
+        # text lying on the plane, size in mm, centred; enlarged to MIN px. Wider than fit or taller than high (mm): upright (flat) or left out
         c = self.c
+        size = max(size, 1.005 * MIN / self.mm())
+        if tw(s, 100, w) * size / 100 > fit or size > high:
+            if flat:
+                q = self.cam(x, y, z)
+                halo(c, q[0], q[1] + 7, s, MIN, color, w, a)
+            return
         c.save()
         c.concat(self.plane(x, y, z))
         c.scale(size / 100, size / 100)

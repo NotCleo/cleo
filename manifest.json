@@ -4518,5 +4518,13 @@
   "poster": "video/poster.jpg",
   "diagrams": 17,
   "seconds": 170
+ },
+ "demo": {
+  "id": "video",
+  "src": "video/cleo_demo.mp4",
+  "teaser": "video/cleo_demo_teaser.mp4",
+  "poster": "video/cleo_demo_poster.jpg",
+  "seconds": 150,
+  "teaser_seconds": 20
  }
 }

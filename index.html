@@ -186,6 +186,16 @@ python3 -m pytest -q sw/tests/test_uart.py -k tx_rates                          
           <tr><td>H_RDY</td><td>uo[5]</td><td>output</td><td>Host link flow control, low = Cleo can take a byte</td></tr>
         </tbody></table></div>
     </section>
+    <section id="video" class="video">
+      <h2>Demo video</h2>
+      <p class="lead" style="margin-bottom: 14px">Cleo on the demo board, from power-up to a protocol of your own. The left side shows the board, the chip and its pads, the right side the log of the same moment. Log lines and waveforms are recorded in simulation, and lines that are decoded or traced from a recording are marked. The chip has not been made yet.</p>
+      <video src="video/cleo_demo.mp4" poster="video/cleo_demo_poster.jpg" width="1920" height="1080" controls playsinline preload="none"></video>
+      <p>2:30, no sound, captions in the picture. 0:06 power on, 0:22 board, chip, die and blocks, 0:40 assemble and load, 1:04 UART echo, 1:21 a sensor that misbehaves on demand, 1:40 one chip with three controllers, 2:01 your own protocol. <a href="video/cleo_demo.mp4" download="cleo_demo.mp4">Download the MP4</a></p>
+      <h3>Teaser</h3>
+      <video src="video/cleo_demo_teaser.mp4" poster="video/cleo_demo_poster.jpg" width="1920" height="1080" controls muted loop playsinline preload="none"></video>
+      <p>The same video in 20 s. <a href="video/cleo_demo_teaser.mp4" download="cleo_demo_teaser.mp4">Download the MP4</a></p>
+      <p class="docs">Docs: <a href="https://github.com/NotCleo/JS-PE/blob/main/template/README.md">Getting started</a>, <a href="https://github.com/NotCleo/cleo-gallery/blob/main/video/README.md">how the video is made</a></p>
+    </section>
   </main>
 </div>
 <script>

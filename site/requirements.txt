@@ -1,0 +1,7 @@
+linkify-it-py==2.2.3
+markdown-it-py==4.4.0
+mdit-py-plugins==0.8.0
+mdurl==0.1.2
+pagefind==1.6.0
+pagefind_bin==1.6.0
+Pygments==2.21.1

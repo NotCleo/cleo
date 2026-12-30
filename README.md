@@ -14,7 +14,7 @@ It has every documentation page of JS-PE, made from its Markdown at build time, 
 
 ## The site's files, in `site/`
 
-- `nav.toml`: page groups, the arrows and places of the map on the cover, which page is in which group, short names for the menu. The summary of a group is a phrase of JS-PE's README; the build stops when it is no longer there. A new page of JS-PE that is not listed goes to the end of Overview, with a warning.
+- `nav.toml`: page groups, the arrows and places of the map on the cover, which page is in which group, short names for the menu. `nav_summary` says in a few words what a group is for; take the wording from the document it opens. A new page of JS-PE that is not listed goes to the end of Overview, with a warning.
 - `build.py`: fetches JS-PE, writes the pages, copies the pictures they use, makes the search index (Pagefind). Links to a page of JS-PE go to the page here, links to other files go to GitHub at the same commit or tag.
 - `md.py`: Markdown to HTML with GitHub's anchors. `gallery.py`: the page `gallery/`. `graph.py`: the map on the cover.
 - `check.py`: every link, anchor and picture of `_site/`, and every old address of the gallery.
@@ -22,7 +22,7 @@ It has every documentation page of JS-PE, made from its Markdown at build time, 
 
 ## Old addresses
 
-The gallery was the start page until December 2026. It is now `gallery/`. `https://notcleo.github.io/cleo-gallery/#<id>` still works: the start page sends every `#id` on to `gallery/#id`. All files of this repository are served at their old addresses.
+The gallery was the start page until December 2026. It is now `gallery/`. `https://notcleo.github.io/cleo-gallery/#<id>` still works: the start page sends every `#id` on to `gallery/#id`. Without JavaScript it cannot do that; it then says to open `gallery/` and add the `#id` there. All files of this repository are served at their old addresses.
 
 ## The gallery's files
 
@@ -34,3 +34,7 @@ The gallery was the start page until December 2026. It is now `gallery/`. `https
 - The numbered folders and the list of all drawings are described in JS-PE's [diagrams/README.md](https://github.com/NotCleo/JS-PE/blob/main/diagrams/README.md).
 - `gallery.json`: which diagram goes into which section, `doc_names` (JS-PE docs that got a new name, with the section; `build.sh` stops when a file or section that `gallery.json` or `index.html` links to does not exist, except files in `planned`), excluded diagrams, video highlights, and per diagram its section, description and source links in JS-PE. A diagram without an entry gets its first step as description.
 - `waves/`: the Waveforms section. `gen.py` reads the ISS recordings of a JS-PE checkout (made there by `scripts/power_scn.py record` and `scripts/cycles.py record`); `decode.py` finds one transaction per mode and decodes it from the pads (checked against the bytes the host saw, and CRC or parity); `draw.py` draws each panel as SVG from its own VCD, in Surfer's look; `waves/img/` and `waves.json` are what the page reads. `gen.py <entry or scenario id>` redraws only those files. `pads.py`: pad names per program and the entries. `signals.py` (run it after `gen.py`, and after a change of the sections or the diagrams) writes the signal tables, with pins and directions from the assembled programs, to `signals.json`, and `anchors.txt`. Needs only JS-PE's `.venv`. `waves/fonts/`: Ubuntu Light and Hack with their licences. `build.sh` does not touch it.
+
+## Licence
+
+Apache-2.0, see [LICENSE](LICENSE). The drawings and texts come from [JS-PE](https://github.com/NotCleo/JS-PE), which has the same licence. The fonts keep their own licences, next to the files in `site/assets/fonts/` and `waves/fonts/`.

@@ -128,11 +128,8 @@ class Site:
                 first = next((x for x in (self.words(re.sub(r"^\s*([-*]|\d+\.) ", "", l)) for l in body.splitlines()) if len(x) > 25), "")
                 s = re.split(r"(?<=[.:]) ", first)[0].rstrip(":.")
                 self.about[p] = s if len(s) < 170 else s[:160].rsplit(" ", 1)[0] + " …"
-        readme = self.words(self.text("README.md"))
         for g in GROUPS:
-            if g["summary"] and g["summary"] not in readme:
-                sys.exit(f"nav.toml: README.md at {self.ref} does not say '{g['summary']}' (group {g['key']})")
-            t = g["summary"] or g["nav_summary"]
+            t = g["nav_summary"]
             g["text"] = t[0].upper() + t[1:]
 
     @staticmethod
@@ -166,6 +163,8 @@ class Site:
             return url(path, page)
         if path not in self.files and path not in self.dirs:
             self.lost.append((page, href))
+            if m and self.tag:   # the gallery is newer than the tag: its link stays on main
+                return href
         return self.github(path, frag)
 
     def image(self, src, base, page):
@@ -213,6 +212,7 @@ class Site:
 <link rel="preload" href="{r('assets/fonts/plex-sans.woff2')}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{r('assets/site.css')}">
 <script src="{r('assets/theme.js')}"></script>
+<noscript><link rel="stylesheet" href="{r('assets/nojs.css')}"></noscript>
 {head}</head>
 <body class="{cls}">
 <a class="skip" href="#main">Skip to the text</a>
@@ -327,26 +327,32 @@ class Site:
         local += [(t, p, ROOT / p) for t, p in (("Demo video, 2:30", "video/cleo_demo.mp4"), ("Teaser of the demo video, 20 s", "video/cleo_demo_teaser.mp4"),
                                                 ("Project history, 20 s", "video/cleo_history.mp4"), ("Diagrams, one after the other", "video/cleo_diagrams.mp4"))]
         here = "".join(f'<tr><td><a href="{url(p, page)}">{t}</a></td><td>{mb(f.stat().st_size)}</td></tr>' for t, p, f in local)
-        d = CFG["deck"]
-        here += (f'<tr><td><a href="{REPO}/blob/{d["ref"]}/{d["path"]}">Slides (PDF), as of {d["ref"]}</a>. '
-                 f'<a href="{url("docs/decisions.html#d578", page)}">Later removed from the project</a>, so its numbers are older than those on this site</td>'
-                 f'<td>{mb(int(git("cat-file", "-s", d["ref"] + ":" + d["path"])))}</td></tr>')
         t = '<div class="tw"><table><thead><tr><th>File</th><th>Size</th></tr></thead><tbody>'
         out = (f'<h2>Release</h2><p><a href="{E(rel["html_url"])}">{E(rel["name"])}</a>' + (f', tag <code>{E(rel["tag_name"])}</code>' if rel["tag_name"] else "") + "</p>" +
-               (f"{t}{rows}</tbody></table></div>" if rows else "") + f"<h2>Card, slides and videos</h2>{t}{here}</tbody></table></div>"
+               (f"{t}{rows}</tbody></table></div>" if rows else "") + f"<h2>Card and videos</h2>{t}{here}</tbody></table></div>"
                f'<h2>Source</h2>{md.code(f"git clone {REPO}" + (f" && cd JS-PE && git checkout {self.ref}" if self.tag else ""), "sh")}'
                f'<p><a href="{REPO}/archive/{self.at}.zip">ZIP of the source at {E(self.ref)}</a></p>')
         self.plain(page, g, out)
         return self.used
 
+    def tagline(self):
+        """the bold line under the README's title and motto, else the first paragraph of its intro section"""
+        t = self.text("README.md")
+        m = (re.search(r"^# .+\n+(?:\*[^*\n]+\*\n+)?\*\*([^\n]+)\*\*$", t, re.M) or
+             re.search(r"^## (?:What it is|1\. .*)\n+([A-Za-z][^\n]*(?:\n[^\n]+)*)", t, re.M))
+        if not m:
+            sys.exit(f"README.md at {self.ref} has no bold line under its title and no intro section with a paragraph: see tagline() in build.py")
+        return m[1]
+
     def cover(self):
-        lead = re.search(r"^(Cleo is a chip with .*?)$", self.text("README.md"), re.M)[1]
+        lead = self.tagline()
         lst = "".join(f'<li><a href="{g["key"]}/">{g["title"]}</a><span>{E(g["text"])}</span></li>' for g in GROUPS)
         # old addresses: every #id of the gallery was on this page, so any # that is not of the cover goes on to gallery/
         jump = '<script>if(location.hash.length>1&&!/^#(main|c-)/.test(location.hash))location.replace("gallery/"+location.search+location.hash)</script>\n'
         head = '<link rel="stylesheet" href="assets/cover.css">\n'
         body = f"""<main id="main" class="cover">
-<div class="hero"><h1>Cleo</h1><p>{E(self.words(lead))}</p></div>
+<div class="hero"><h1>Cleo</h1><p>{E(self.words(lead))}</p>
+<noscript><p class="nojs">Old links that end in <code>#name</code> need JavaScript. Without it, open the <a href="gallery/">gallery</a> and add the part from the # on to its address: <code>gallery/#name</code>.</p></noscript></div>
 <div class="map" role="group" aria-label="Map of the project">{graph.svg(GROUPS, "at")}{graph.svg(GROUPS, "atm")}<div class="tip" hidden></div></div>
 <section class="list" aria-labelledby="c-pages"><h2 id="c-pages">All pages</h2><ul>{lst}</ul></section>
 </main>"""

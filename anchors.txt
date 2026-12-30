@@ -540,6 +540,7 @@ use_sensor_wiring	diagram	Wiring: Sensor-driver bench: Cleo as the I2C sensor
 controller_reload	diagram	Controller in a system: a new program for each protocol, no reset
 use_reload_wiring	diagram	Wiring: Controller in a system: UART, SPI and I2C devices
 driver_test	diagram	Testing a driver or firmware with Cleo as the device
+driver_bench	diagram	Driver bench: stock Linux drivers against a Cleo that misbehaves in one chosen way
 bus_monitor	diagram	Bus monitor: Cleo listens and never drives
 protocol_bridge	diagram	Protocol bridge: two engines, the data never passes through the host
 fault_testing	diagram	Fault and robustness testing with -D FAULTS=1

@@ -1,3 +1,6 @@
 build/
 waves/tmp/
 __pycache__/
+/JS-PE/
+/_site/
+/.venv/

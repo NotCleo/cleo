@@ -1,0 +1,258 @@
+# The page groups of the site, in menu order. Page texts come from JS-PE; the only texts here are nav_summary and the labels.
+#   nav_summary   what the group is for, in the words of the document it opens; no results or claims
+#   to        arrows of the graph on the cover
+#   at, atm   place of the node: column, row on the wide drawing and on the phone drawing
+#   sections  heading (may be empty) and its pages; a pattern takes the pages that no other line names
+# A new .md of JS-PE that no line matches goes to the end of Overview, with a warning.
+
+repo = "https://github.com/NotCleo/JS-PE"
+site_repo = "https://github.com/NotCleo/cleo-gallery"
+site_url = "https://notcleo.github.io/cleo-gallery/"
+
+# not pages: instructions for tools, the work log, and a form with blanks. Links to them go to GitHub.
+skip = [".claude/", ".github/", "CLAUDE.md", "PROGRESS.md", "sw/trial/template/"]
+
+[[group]]
+key = "overview"
+title = "Overview"
+nav_summary = "the whole project in about 15 minutes: the idea, the reasons, the evidence and the limits"
+to = ["architecture", "story"]
+at = [0, 1]
+atm = [0, 0]
+sections = [
+  ["", ["docs/writeup.md", "README.md", "docs/info.md", "docs/applications.md"]],
+  ["Reference", ["docs/README.md", "docs/spec/requirements.md", "docs/misc.md"]],
+]
+
+[[group]]
+key = "architecture"
+title = "Architecture"
+nav_summary = "the blocks, the timing and the memory of the chip, the host link, and why it is built this way"
+to = ["isa", "implementation"]
+at = [1, 0]
+atm = [0, 1]
+sections = [
+  ["", ["docs/architecture.md"]],
+  ["Specification", ["docs/spec/README.md", "docs/spec/arch.md", "docs/spec/hostif.md", "docs/spec/pins.md", "docs/spec/memmap.md", "docs/spec/eth_rx.md"]],
+  ["Design notes", ["docs/spec/eth_rtl_design.md", "docs/spec/pio_link_design.md", "src_hardcaml/README.md"]],
+]
+
+[[group]]
+key = "isa"
+title = "Instruction set"
+nav_summary = "every opcode, guard, register and assembler directive, and how to write a program"
+to = ["protocols"]
+at = [2, 0]
+atm = [0, 2]
+sections = [["", ["docs/isa.md", "docs/spec/isa.md", "sw/README.md"]]]
+
+[[group]]
+key = "protocols"
+title = "Protocols"
+nav_summary = "every program and role, with size, rate, options, tests, wiring and waveform"
+to = ["trial", "verification", "try"]
+at = [3, 0]
+atm = [0, 3]
+sections = [
+  ["", ["docs/protocols.md", "docs/spec/programs/README.md"]],
+  ["Design notes", ["docs/spec/programs/*"]],
+]
+
+[[group]]
+key = "trial"
+title = "Flexibility trial"
+nav_summary = "the rules, the draw and the results for five protocols drawn at random"
+to = []
+at = [4, 0]
+atm = [0, 6]
+links = [["docs/protocols.md#8-flexibility-trial", "Rules, draw and results"]]
+sections = [
+  ["", ["docs/trial_logs/README.md"]],
+  ["The five programs", ["docs/spec/programs/tdm_design.md", "docs/spec/programs/lpc_design.md", "docs/spec/programs/em4100_design.md", "docs/spec/programs/qi_design.md", "docs/spec/programs/maple_design.md"]],
+]
+
+[[group]]
+key = "try"
+title = "Try it"
+nav_summary = "from a fresh clone to your own protocol, step by step"
+to = ["gallery"]
+at = [3, 1]
+atm = [0, 4]
+links = [
+  ["template/README.md#1-install", "Set up"],
+  ["template/README.md#3-run-an-existing-protocol", "Run a protocol"],
+  ["template/README.md#6-write-your-own-protocol", "Write your own"],
+  ["template/README.md#7-verify-it", "Verify it"],
+  ["template/README.md#9-the-board", "The board"],
+]
+sections = [
+  ["", ["template/README.md", "template/protocol/README.md", "template/verification/README.md", "template/TESTER.md"]],
+  ["Tools and wiring", ["docs/software.md", "docs/wiring.md", "scenarios/README.md", "docs/spec/scenario_design.md", "docs/spec/runner_design.md", "host/README.md", "host/examples/README.md", "scripts/README.md", "tools/README.md"]],
+]
+
+[[group]]
+key = "verification"
+title = "Verification"
+nav_summary = "what was checked, how, how to run it again, and what is still open"
+to = ["limits", "decisions"]
+at = [2, 1]
+atm = [1, 4]
+sections = [
+  ["", ["docs/verification.md", "docs/spec/verif_plan.md", "test/README.md"]],
+  ["Formal proofs", ["formal/README.md", "formal/PLAN.md", "formal/RESULTS.md"]],
+  ["Linux drivers and faults", ["docs/driver_bench.md", "tools/driver_bench/README.md", "tools/driver_bench/runs.md"]],
+  ["Design notes", ["docs/spec/rnd_design.md", "docs/spec/margin_design.md", "docs/spec/sigrok_check.md", "docs/spec/arp_tap_design.md", "docs/spec/eth_rx_kit.md", "docs/spec/signoff_extras_design.md"]],
+]
+
+[[group]]
+key = "implementation"
+title = "Implementation"
+nav_summary = "how the RTL became a layout: flow, settings, tools and CI"
+to = ["verification", "downloads"]
+at = [1, 1]
+atm = [1, 3]
+sections = [
+  ["", ["docs/implementation.md", "docs/timing.md", "docs/power.md", "docs/area.md", "docs/log_index.md"]],
+  ["Studies and data", ["docs/scenarios/README.md", "docs/spec/cycles_design.md", "docs/spec/power_matrix_design.md", "docs/spec/flow_sweep.md", "docs/spec/sdc_review.md"]],
+  ["Sign-off reports", ["files/README.md", "files/*"]],
+]
+
+[[group]]
+key = "ai"
+title = "AI usage"
+nav_summary = "who did what, how it was checked, the tokens used, and where the models failed"
+to = []
+at = [2, 3]
+atm = [1, 0]
+sections = [["", ["docs/ai_usage.md", "docs/ai/prompt-list/prompts.md"]]]
+
+[[group]]
+key = "decisions"
+title = "Decisions and bugs"
+nav_summary = "every design choice with its reason and the rejected option, and the bugs by cause"
+to = []
+at = [2, 2]
+atm = [1, 2]
+sections = [["", ["docs/decisions.md", "docs/bugs.md"]]]
+
+[[group]]
+key = "story"
+title = "Story"
+nav_summary = "the whole project in time order, and where we had to go back"
+to = ["decisions", "ai"]
+at = [1, 3]
+atm = [1, 1]
+sections = [["", ["docs/story.md"]], ["History", ["docs/history/README.md", "docs/history/*"]]]
+
+[[group]]
+key = "limits"
+title = "Limits"
+nav_summary = "what is not claimed for Cleo, and why"
+to = []
+at = [3, 2]
+atm = [1, 5]
+sections = [["", ["docs/limits.md", "docs/spec/backlog.md"]]]
+
+[[group]]
+key = "gallery"
+title = "Gallery"
+nav_summary = "all diagrams, and a waveform of every protocol from simulator recordings"
+to = []
+at = [4, 1]
+atm = [0, 5]
+sections = [["", ["docs/waveforms.md"]], ["The drawings as files", ["diagrams/README.md", "diagrams/gen/README.md", "diagrams/template/README.md"]]]
+
+[[group]]
+key = "downloads"
+title = "Downloads"
+nav_summary = "release files, instruction set card and videos"
+to = []
+at = [1, 2]
+atm = [1, 6]
+sections = []
+
+# short names for the menu, where the title of the page is long or missing
+[labels]
+"README.md" = "Project README"
+"docs/writeup.md" = "Write-up"
+"docs/info.md" = "Datasheet"
+"docs/README.md" = "Guide to the docs"
+"docs/misc.md" = "Notes on runs and history"
+"docs/spec/requirements.md" = "Requirements"
+"docs/spec/README.md" = "About the specification"
+"docs/spec/arch.md" = "Architecture spec"
+"docs/spec/hostif.md" = "Host interface spec"
+"docs/spec/pins.md" = "Pins spec"
+"docs/spec/memmap.md" = "Memory map"
+"docs/spec/eth_rx.md" = "Ethernet receiver spec"
+"docs/spec/eth_rtl_design.md" = "Ethernet block, first design"
+"docs/spec/pio_link_design.md" = "Faster host link"
+"src_hardcaml/README.md" = "Hardcaml port"
+"docs/isa.md" = "Instruction set"
+"docs/spec/isa.md" = "Instruction set spec"
+"sw/README.md" = "Assembler and simulator"
+"docs/spec/programs/README.md" = "Program sizes"
+"docs/spec/programs/bridge_design.md" = "Bridges"
+"docs/spec/programs/can_design.md" = "CAN"
+"docs/spec/programs/debug_design.md" = "Debug: JTAG, SWD"
+"docs/spec/programs/em4100_design.md" = "EM4100"
+"docs/spec/programs/eth_design.md" = "Ethernet"
+"docs/spec/programs/extras_design.md" = "Extras"
+"docs/spec/programs/f11_design.md" = "Family 11"
+"docs/spec/programs/f12_design.md" = "Family 12"
+"docs/spec/programs/fault_design.md" = "Fault injection"
+"docs/spec/programs/i2c_options_design.md" = "I2C options"
+"docs/spec/programs/lpc_design.md" = "LPC"
+"docs/spec/programs/maple_design.md" = "SEGA Maple"
+"docs/spec/programs/measure_design.md" = "Measurement"
+"docs/spec/programs/monitor_design.md" = "Monitors"
+"docs/spec/programs/ps2_design.md" = "PS/2"
+"docs/spec/programs/qi_design.md" = "Qi"
+"docs/spec/programs/spi_options_design.md" = "SPI options"
+"docs/spec/programs/tdm_design.md" = "TDM audio"
+"docs/spec/programs/uart_options_design.md" = "UART options"
+"docs/spec/programs/usb_ls_design.md" = "USB low speed"
+"docs/trial_logs/README.md" = "Trial logs"
+"template/README.md" = "Start here"
+"template/protocol/README.md" = "The template, line by line"
+"template/verification/README.md" = "Skeletons for checks"
+"scenarios/README.md" = "Scenarios in YAML"
+"docs/spec/scenario_design.md" = "Scenario runner"
+"docs/spec/runner_design.md" = "The script cleo.sh"
+"host/README.md" = "Host library"
+"scripts/README.md" = "Scripts"
+"tools/README.md" = "Tool versions"
+"docs/spec/verif_plan.md" = "Verification plan"
+"test/README.md" = "Chip simulation"
+"docs/driver_bench.md" = "Driver bench"
+"tools/driver_bench/README.md" = "Run the driver bench"
+"tools/driver_bench/runs.md" = "Every driver bench run"
+"formal/README.md" = "Formal proofs"
+"formal/PLAN.md" = "Proof plan"
+"formal/RESULTS.md" = "Proof results"
+"docs/spec/rnd_design.md" = "Random traffic"
+"docs/spec/margin_design.md" = "Clock margin"
+"docs/spec/sigrok_check.md" = "sigrok cross-check"
+"docs/spec/arp_tap_design.md" = "Linux ARP"
+"docs/spec/eth_rx_kit.md" = "Ethernet test kit"
+"docs/spec/signoff_extras_design.md" = "Power, SDF, equivalence"
+"docs/log_index.md" = "CI runs"
+"docs/scenarios/README.md" = "Scenario data"
+"docs/spec/cycles_design.md" = "Cycle counts"
+"docs/spec/power_matrix_design.md" = "Power per scenario"
+"docs/spec/flow_sweep.md" = "Flow sweep"
+"docs/spec/sdc_review.md" = "Constraint review"
+"files/README.md" = "All flow steps"
+"files/29_TT_PRECHECK/reports/results.md" = "29 Precheck report"
+"docs/ai/prompt-list/prompts.md" = "Prompts"
+"docs/decisions.md" = "Decisions"
+"docs/bugs.md" = "Bugs and mistakes"
+"docs/history/README.md" = "About these pages"
+"docs/history/arch_candidates.md" = "Architecture candidates"
+"docs/history/review.md" = "Review of the spec"
+"docs/history/roadmap_v2.md" = "Roadmap v2"
+"docs/history/rtl_review.md" = "Review of the RTL"
+"docs/history/sram_retry.md" = "Memory macro, second try"
+"docs/spec/backlog.md" = "Backlog of ideas"
+"docs/story.md" = "Story"
+"diagrams/README.md" = "All diagrams"

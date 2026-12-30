@@ -1,5 +1,5 @@
 {
- "count": 187,
+ "count": 188,
  "sections": [
   {
    "key": "concepts",
@@ -961,6 +961,29 @@
       {
        "path": "docs/protocols.md",
        "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/protocols.md"
+      }
+     ]
+    },
+    {
+     "id": "driver_bench",
+     "title": "Driver bench: stock Linux drivers against a Cleo that misbehaves in one chosen way",
+     "description": "",
+     "bullets": [
+      "The drivers and the kernel are the ones of the stock image; only the modules cleo_glue.ko and cleo_spi.ko, bridge.py and op.py are ours.",
+      "Run it with tools/driver_bench/run.sh; the results are in docs/driver_bench.md."
+     ],
+     "light": "img/02_applications/driver_bench.light.png",
+     "dark": "img/02_applications/driver_bench.dark.png",
+     "width": 1920,
+     "height": 1820,
+     "sources": [
+      {
+       "path": "tools/driver_bench/",
+       "url": "https://github.com/NotCleo/JS-PE/tree/main/tools/driver_bench/"
+      },
+      {
+       "path": "docs/driver_bench.md",
+       "url": "https://github.com/NotCleo/JS-PE/blob/main/docs/driver_bench.md"
       }
      ]
     },

@@ -1,4 +1,4 @@
-# id, kind, title (or the id it is the same place as). Address: https://notcleo.github.io/cleo-gallery/#<id>. Written by waves/signals.py
+# id, kind, title (or the id it is the same place as). Address: https://notcleo.github.io/cleo/#<id>. Written by waves/signals.py
 history	section	Project history
 getting-started	section	Getting started
 concepts	section	Concepts

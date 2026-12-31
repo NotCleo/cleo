@@ -64,7 +64,7 @@ def plain_path(sid):
 
 
 def recording(sid):
-    # over the host link where that run passed, else the run behind docs/timing.md (host bytes by backdoor, link idle)
+    # over the host link where that run passed, else the run behind docs/06_timing.md (host bytes by backdoor, link idle)
     if sid == "eth-rx":
         return [(eth_rx(), True)]
     out = []

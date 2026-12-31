@@ -72,39 +72,39 @@
   "four_cases": {
    "description": "Four boards. The first has both the protocol block and the line parts, the last has neither. Cleo takes the place of the missing protocol block. A breakout Pmod adds the missing line parts.",
    "sources": [
-    "docs/architecture.md#13-concept-diagrams"
+    "docs/03_architecture.md#13-concept-diagrams"
    ]
   },
   "hard_ip_setup": {
    "description": "How a fixed protocol block in a SoC is set up. The driver writes the mode registers (speed, framing, controller or target) and the interrupt and buffer settings, then sets the enable bit.",
    "sources": [
-    "docs/architecture.md#13-concept-diagrams"
+    "docs/03_architecture.md#13-concept-diagrams"
    ]
   },
   "hard_ip_tx": {
    "description": "How a fixed protocol block sends. Bytes go into a FIFO or come by DMA, the state machine of the block frames and times each bit, and an interrupt asks for more.",
    "sources": [
-    "docs/architecture.md#13-concept-diagrams"
+    "docs/03_architecture.md#13-concept-diagrams"
    ]
   },
   "hard_ip_rx": {
    "description": "How a fixed protocol block receives. The block finds the start of the frame, samples and checks each bit, and hands the bytes to the CPU through a FIFO or DMA.",
    "sources": [
-    "docs/architecture.md#13-concept-diagrams"
+    "docs/03_architecture.md#13-concept-diagrams"
    ]
   },
   "cleo_case_a": {
    "description": "The board has the line parts but no protocol block. The host loads a protocol program into Cleo, then sends and receives plain bytes over the host link.",
    "sources": [
-    "docs/architecture.md#13-concept-diagrams"
+    "docs/03_architecture.md#13-concept-diagrams"
    ],
    "title": "Case 3: hard IP missing, physical interface present (Cleo fills the IP)"
   },
   "cleo_case_b": {
    "description": "The board has neither the protocol block nor the line parts, for example for 10BASE-T. A Pmod carries only the analog parts. The program eth_tx.s Manchester-codes the frames from memory, and the jspe_eth_rx block decodes received frames and checks the CRC-32.",
    "sources": [
-    "docs/architecture.md#13-concept-diagrams",
-    "docs/wiring.md#4-ethernet-10base-t-pmod-simulation-only"
+    "docs/03_architecture.md#13-concept-diagrams",
+    "docs/07_wiring.md#4-ethernet-10base-t-pmod-simulation-only"
    ],
    "title": "Case 4: hard IP and physical interface missing (Cleo plus a breakout Pmod)"
   },
@@ -112,7 +112,7 @@
    "description": "The PC assembles the program. The RP2350 then syncs the link, writes the memory and reads it back, sets the pads and starts the engines together.",
    "section": "how_it_runs",
    "sources": [
-    "docs/architecture.md#106-load-image-and-procedure",
+    "docs/03_architecture.md#106-load-image-and-procedure",
     "host/jspe.py"
    ]
   },
@@ -120,14 +120,14 @@
    "description": "Bytes from the host enter the FIFO of an engine. A guarded instruction changes the pad in the clock in which its timer or event fires.",
    "section": "how_it_runs",
    "sources": [
-    "docs/architecture.md#2-data-paths"
+    "docs/03_architecture.md#2-data-paths"
    ]
   },
   "cleo_rx": {
    "description": "Pad edges pass a 2-FF synchronizer. The engine samples the bits into its shifter, and bytes and events go back to the host.",
    "section": "how_it_runs",
    "sources": [
-    "docs/architecture.md#2-data-paths"
+    "docs/03_architecture.md#2-data-paths"
    ]
   },
   "jtag_ctrl": {
@@ -224,7 +224,7 @@
    "description": "The GDS picture of the die with the area of each block outlined. The areas are computed from the placed cells of the final layout. The labels give the name and cell count of each block, and the band on the top edge shows the pins.",
    "sources": [
     "scripts/layout_map.py",
-    "docs/area.md#4-cells-per-block-after-layout"
+    "docs/14_area.md#4-cells-per-block-after-layout"
    ]
   },
   "architecture": {
@@ -233,7 +233,7 @@
    "sources": [
     "src/tt_um_notcleo_jspe.v",
     "src/jspe_engine.v",
-    "docs/architecture.md#2-data-paths"
+    "docs/03_architecture.md#2-data-paths"
    ],
    "section": "architecture",
    "id": "architecture_diagram"
@@ -245,13 +245,13 @@
     "src/jspe_eth_rx.v",
     "src/jspe_eth_dpll.v",
     "docs/spec/programs/eth_tx.s",
-    "docs/wiring.md#8-ethernet-pmod-parts-and-calculations"
+    "docs/07_wiring.md#8-ethernet-pmod-parts-and-calculations"
    ]
   },
   "sensor_emulation": {
    "order": -4,
    "sources": [
-    "docs/applications.md#2-sensor-emulation-cleo-as-an-i2c-sensor",
+    "docs/02_applications.md#2-sensor-emulation-cleo-as-an-i2c-sensor",
     "docs/spec/programs/i2c_tgt.s",
     "test/test_usecases.py",
     "sw/tests/test_usecases.py",
@@ -265,7 +265,7 @@
   "controller_reload": {
    "order": -2,
    "sources": [
-    "docs/applications.md#3-controller-in-a-system-uart-spi-or-i2c-reloaded-as-needed",
+    "docs/02_applications.md#3-controller-in-a-system-uart-spi-or-i2c-reloaded-as-needed",
     "host/jspe.py",
     "test/test_usecases.py",
     "sw/tests/test_usecases.py"
@@ -284,7 +284,7 @@
   "spice/eth_tx": {
    "id": "eth_tx_level",
    "sources": [
-    "docs/wiring.md#10-spice-plots",
+    "docs/07_wiring.md#10-spice-plots",
     "diagrams/06_schematics/spice/eth_tx.cir"
    ],
    "bullets": [
@@ -297,76 +297,76 @@
   },
   "v22_trial": {
    "sources": [
-    "docs/protocols.md#8-flexibility-trial",
+    "docs/05_protocols.md#8-flexibility-trial",
     "sw/trial/draw.py",
     "sw/trial/new_protocol.py"
    ]
   },
   "v08_random": {
    "doc_section": {
-    "docs/verification.md": "10.3"
+    "docs/08_verification.md": "10.3"
    }
   },
   "v09_coverage": {
    "doc_section": {
-    "docs/verification.md": "10"
+    "docs/08_verification.md": "10"
    }
   },
   "v11_mutation": {
    "doc_section": {
-    "docs/verification.md": "11"
+    "docs/08_verification.md": "11"
    }
   },
   "v15_signoff": {
    "doc_section": {
-    "docs/verification.md": "4"
+    "docs/08_verification.md": "4"
    }
   },
   "driver_test": {
    "sources": [
-    "docs/applications.md#4-driver-and-firmware-test-for-other-devices",
-    "docs/protocols.md"
+    "docs/02_applications.md#4-driver-and-firmware-test-for-other-devices",
+    "docs/05_protocols.md"
    ]
   },
   "bus_monitor": {
    "sources": [
-    "docs/applications.md#5-bus-monitor",
+    "docs/02_applications.md#5-bus-monitor",
     "docs/spec/programs/i2c_mon.s",
     "docs/spec/programs/spi_mon.s",
     "docs/spec/programs/uart_mon.s",
     "docs/spec/programs/usb_sniff.s",
     "docs/spec/programs/can2b.s",
-    "docs/protocols.md",
+    "docs/05_protocols.md",
     "docs/spec/pins.md"
    ]
   },
   "protocol_bridge": {
    "sources": [
-    "docs/applications.md#6-protocol-bridge",
+    "docs/02_applications.md#6-protocol-bridge",
     "docs/spec/programs/bridge_uart_spi.s",
     "docs/spec/programs/bridge_i2c_uart.s",
     "docs/spec/memmap.md",
-    "docs/protocols.md"
+    "docs/05_protocols.md"
    ]
   },
   "fault_testing": {
    "sources": [
-    "docs/applications.md#7-fault-and-robustness-testing",
+    "docs/02_applications.md#7-fault-and-robustness-testing",
     "docs/spec/programs/fault_design.md",
     "host/fault.py",
     "scenarios/fault_campaign_uart.yaml",
-    "docs/protocols.md"
+    "docs/05_protocols.md"
    ]
   },
   "eth_schematic": {
    "sources": [
-    "docs/wiring.md#9-schematics-and-wiring-guides",
+    "docs/07_wiring.md#9-schematics-and-wiring-guides",
     "docs/spec/programs/eth_tx.s"
    ]
   },
   "eth_wiring": {
    "sources": [
-    "docs/wiring.md#9-schematics-and-wiring-guides",
+    "docs/07_wiring.md#9-schematics-and-wiring-guides",
     "docs/spec/programs/eth_tx.s"
    ]
   },
@@ -383,7 +383,7 @@
    "section": "isa",
    "description": "Each row is one kind of instruction word, with its bit fields from bit 15 on the left to bit 0 on the right. The picture is drawn from isa.yaml.",
    "sources": [
-    "docs/isa.md#12-every-encoding",
+    "docs/04_isa.md#12-every-encoding",
     "docs/spec/isa.yaml",
     "scripts/isa_card.py"
    ]
@@ -393,7 +393,7 @@
    "order": -1,
    "description": "The three Pmod headers INPUT, BIDIR and OUTPUT, with the bit of the bus on every pin. The three pins of the host link are marked.",
    "sources": [
-    "docs/wiring.md#6-io-usage-per-protocol"
+    "docs/07_wiring.md#6-io-usage-per-protocol"
    ]
   }
  },
@@ -418,26 +418,26 @@
   }
  ],
  "doc_names": {
-  "docs/INTERFACING.md": "docs/wiring.md#2-device-table",
-  "docs/ETHERNET_PMOD.md": "docs/wiring.md#8-ethernet-pmod-parts-and-calculations",
-  "docs/CAPABILITY.md": "docs/protocols.md#2-every-protocol",
-  "docs/PROTOCOL_MATRIX.md": "docs/protocols.md#2-every-protocol",
-  "docs/PROGRAMS.md": "docs/protocols.md#3-families",
-  "docs/PROGRAMS_BY_PROTOCOL.md": "docs/protocols.md#3-families",
-  "docs/FLEXIBILITY_TRIAL.md": "docs/protocols.md#8-flexibility-trial",
-  "docs/ISA_REFERENCE.md": "docs/isa.md",
-  "docs/ISA_CARD.md": "docs/isa.md#12-every-encoding",
-  "docs/HOST_INTERFACE.md": "docs/architecture.md#10-host-link-chip-side",
-  "docs/DESIGN_RATIONALE.md": "docs/architecture.md#11-why-this-design",
-  "docs/CYCLES.md": "docs/timing.md#5-cycle-counts-per-scenario",
-  "docs/IR_DROP.md": "docs/power.md#ir-drop-hand-estimate-verif_plan-9",
-  "docs/COVERAGE.md": "docs/verification.md#10-coverage",
-  "docs/MUTATION.md": "docs/verification.md#11-mutation",
-  "docs/NETLIST_EQUIV.md": "docs/verification.md#12-netlist-equivalence",
-  "docs/SDF_SIM.md": "docs/verification.md#13-gate-level-with-real-delays-sdf",
-  "docs/SIGROK.md": "docs/verification.md#14-sigrok-cross-check",
-  "docs/INTEROP.md": "docs/verification.md#15-interoperability-with-outside-software",
-  "docs/MARGIN.md": "docs/verification.md#16-timing-margin",
+  "docs/INTERFACING.md": "docs/07_wiring.md#2-device-table",
+  "docs/ETHERNET_PMOD.md": "docs/07_wiring.md#8-ethernet-pmod-parts-and-calculations",
+  "docs/CAPABILITY.md": "docs/05_protocols.md#2-every-protocol",
+  "docs/PROTOCOL_MATRIX.md": "docs/05_protocols.md#2-every-protocol",
+  "docs/PROGRAMS.md": "docs/05_protocols.md#3-families",
+  "docs/PROGRAMS_BY_PROTOCOL.md": "docs/05_protocols.md#3-families",
+  "docs/FLEXIBILITY_TRIAL.md": "docs/05_protocols.md#8-flexibility-trial",
+  "docs/ISA_REFERENCE.md": "docs/04_isa.md",
+  "docs/ISA_CARD.md": "docs/04_isa.md#12-every-encoding",
+  "docs/HOST_INTERFACE.md": "docs/03_architecture.md#10-host-link-chip-side",
+  "docs/DESIGN_RATIONALE.md": "docs/03_architecture.md#11-why-this-design",
+  "docs/CYCLES.md": "docs/06_timing.md#5-cycle-counts-per-scenario",
+  "docs/IR_DROP.md": "docs/15_power.md#ir-drop-hand-estimate-verif_plan-9",
+  "docs/COVERAGE.md": "docs/08_verification.md#10-coverage",
+  "docs/MUTATION.md": "docs/08_verification.md#11-mutation",
+  "docs/NETLIST_EQUIV.md": "docs/08_verification.md#12-netlist-equivalence",
+  "docs/SDF_SIM.md": "docs/08_verification.md#13-gate-level-with-real-delays-sdf",
+  "docs/SIGROK.md": "docs/08_verification.md#14-sigrok-cross-check",
+  "docs/INTEROP.md": "docs/08_verification.md#15-interoperability-with-outside-software",
+  "docs/MARGIN.md": "docs/08_verification.md#16-timing-margin",
   "docs/GETTING_STARTED.md": "template/README.md",
   "docs/DEMO_BOARD.md": "template/README.md",
   "docs/REPO_MAP.md": "README.md"

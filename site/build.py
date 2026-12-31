@@ -62,6 +62,7 @@ def source(ref):
 def out_path(p):
     """the page a document had of its own until December 2026; it now sends the reader on"""
     d, f = posixpath.split(p)
+    p = posixpath.join(d, re.sub(r"^\d\d_", "", f)) if d == "docs" else p    # they had no numbers then
     return "readme.html" if p == "README.md" else posixpath.join(d, "index.html") if f == "README.md" else p[:-3] + ".html"
 
 
@@ -177,10 +178,10 @@ class Site:
     def link(self, href, page, base, doc=None):
         """href of a document in folder base -> address on the page"""
         m = re.match(re.escape(REPO) + r"/(?:blob|tree)/main/([^#]*)(?:#(.*))?$", href)
-        g = re.match(r"https?://notcleo\.github\.io/cleo-gallery/?([^#]*)(?:#(.*))?$", href)
+        g = re.match(r"https?://notcleo\.github\.io/cleo(?:-gallery)?(?:/([^#]*))?(?:#(.*))?$", href)
         if g:
             own = next((d for d in self.of if out_path(d) == g[1]), None)
-            return url(self.where(own, g[2] or "") if own else (g[1] or "gallery/index.html") + ("#" + g[2] if g[2] else ""), page)
+            return url(self.where(own, g[2] or "") if own else (g[1] or ("gallery/index.html" if g[2] else "index.html")) + ("#" + g[2] if g[2] else ""), page)
         if m:
             path, frag = m[1].rstrip("/"), m[2] or ""
         elif doc and href.startswith("#"):
@@ -357,7 +358,7 @@ class Site:
             rel = {"name": "Releases", "tag_name": "", "html_url": REPO + "/releases", "assets": []}
         mb = lambda n: f"{n / 1e6:.1f} MB" if n >= 1e6 else f"{n / 1e3:.0f} kB"
         rows = "".join(f'<tr><td><a href="{E(a["browser_download_url"])}">{E(a["name"])}</a></td><td>{mb(a["size"])}</td></tr>' for a in rel["assets"])
-        self.used = {"docs/isa_card.pdf"} & self.files
+        self.used = {"docs/04_isa_card.pdf"} & self.files
         local = [("ISA card (PDF)", p, self.src / p) for p in self.used]
         local += [(t, p, ROOT / p) for t, p in (("Demo video, 2:30", "video/cleo_demo.mp4"), ("Teaser of the demo video, 20 s", "video/cleo_demo_teaser.mp4"),
                                                 ("Project history, 20 s", "video/cleo_history.mp4"), ("Diagrams, one after the other", "video/cleo_diagrams.mp4"))]
@@ -384,10 +385,10 @@ class Site:
         self.write("index.html", self.shell("index.html", "", body, home["line"], "home", head).replace(
             '<meta charset="utf-8">\n', '<meta charset="utf-8">\n' + jump, 1).replace(
             '<script src="assets/site.js" defer>', '<script src="assets/cover.js" defer></script>\n<script src="assets/site.js" defer>'))
-        lost = '<main id="main" class="cover"><div class="hero"><h1>No such page</h1><p>Try the <a href="/cleo-gallery/">start page</a> or the search.</p></div></main>'
-        self.write("404.html", self.shell("404.html", "No such page", lost, "", "home").replace('="assets/', '="/cleo-gallery/assets/')
-                   .replace('="favicon', '="/cleo-gallery/favicon').replace('href="./"', 'href="/cleo-gallery/"')
-                   .replace('<li><a href="', '<li><a href="/cleo-gallery/'))
+        lost = '<main id="main" class="cover"><div class="hero"><h1>No such page</h1><p>Try the <a href="/cleo/">start page</a> or the search.</p></div></main>'
+        self.write("404.html", self.shell("404.html", "No such page", lost, "", "home").replace('="assets/', '="/cleo/assets/')
+                   .replace('="favicon', '="/cleo/favicon').replace('href="./"', 'href="/cleo/"')
+                   .replace('<li><a href="', '<li><a href="/cleo/'))
 
     def steps(self, html_):
         """the step lists of diagrams/README.md, taken out of its html -> {title: list with its anchor}, the html that is left"""
@@ -473,6 +474,8 @@ def main():
     lost += site.lost
     for u in used:
         copy(site.src / u, OUT / u)
+    if "docs/04_isa_card.pdf" in used:
+        copy(site.src / "docs/04_isa_card.pdf", OUT / "docs/isa_card.pdf")    # its address until January 2027
     index(records)
     pages = [g["key"] + "/index.html" for g in GROUPS]
     (OUT / "build.json").write_text(json.dumps({"ref": site.ref, "commit": site.sha, "pages": pages, "moved": moved}, indent=1))

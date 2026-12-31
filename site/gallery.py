@@ -26,21 +26,18 @@ def signal_table(rows):
     return f'<div class="tbl"><table class="sig"><thead><tr><th>Signal</th><th>Pin</th><th>Direction</th><th>What it means</th></tr></thead><tbody>{out}</tbody></table></div>'
 
 
-BACK = '<a href="#index-top" class="back">Back to index</a>'
-
-
-def picture(d, link):
+def picture(d, link, steps):
     src = "".join(f'<a href="{E(link(s["url"]))}">source: {E(s["path"])}</a>' for s in d.get("sources", []))
     out = f'<figure id="{E(d["id"])}"><h3>{E(d["title"])}</h3>'
     if d.get("description"):
         out += f'<p class="desc">{E(d["description"])}</p>'
     if d.get("bullets"):
         out += '<ul class="desc">' + "".join(f"<li>{E(b)}</li>" for b in d["bullets"]) + "</ul>"
-    return out + (f'<div class="links">{src}<a href="../{d["light"]}">PNG (light)</a><a href="../{d["dark"]}">PNG (dark)</a>{BACK}</div>'
+    return out + (f'<div class="links">{src}<a href="../{d["light"]}">PNG (light)</a><a href="../{d["dark"]}">PNG (dark)</a></div>'
                   f'<a class="pic" title="Open full size" href="../{d["light"]}" data-light="../{d["light"]}" data-dark="../{d["dark"]}"><picture>'
                   f'<source media="(prefers-color-scheme: dark)" srcset="../{d["dark"]}">'
                   f'<img src="../{d["light"]}" alt="{E(d["title"])}" width="{d["width"]}" height="{d["height"]}" loading="lazy" decoding="async">'
-                  f'</picture></a></figure>\n')
+                  f'</picture></a>{steps.pop(d["title"], "")}</figure>\n')
 
 
 def waveforms(waves, signals, link):
@@ -53,7 +50,7 @@ def waveforms(waves, signals, link):
             out += f'<p class="lead"><strong>{E(last)}</strong></p>'
         progs = "".join(f'<a href="{E(link(PROGS + p + ".s"))}">program: {E(p)}.s</a>' for p in w["programs"])
         n = sum(bool(p.get("win")) for p in w["panels"])
-        out += (f'<figure id="{E(sg["id"])}">{spots(sg["also"])}<h3>{E(w["title"])}</h3><div class="links">{progs}{BACK}</div>'
+        out += (f'<figure id="{E(sg["id"])}">{spots(sg["also"])}<h3>{E(w["title"])}</h3><div class="links">{progs}</div>'
                 f'<p class="desc">{n} mode{"s" if n > 1 else ""}</p>{signal_table(sg["signals"])}')
         for i, p in enumerate(w["panels"]):
             pid, *more = sg["panels"][str(i)]
@@ -68,20 +65,20 @@ def waveforms(waves, signals, link):
     return out, index
 
 
-def build(root, link):
-    """-> body html, search records [(id, title, text)]"""
+def build(root, link, steps):
+    """steps {title of a diagram: html below its picture}, emptied here -> body html, search records [(id, title, text)], headings [(level, id, title)]"""
     page = (root / "index.html").read_text()
     m = json.loads((root / "manifest.json").read_text())
     waves, signals = (json.loads((root / f"waves/{n}.json").read_text()) for n in ("waves", "signals"))
     fix = lambda t: re.sub(r'(href|src|poster)="([^"]+)"', lambda a: f'{a[1]}="{E(link(html.unescape(a[2])))}"', t)
     header = fix(re.search(r"<header>(.*?)</header>", page, re.S)[1])
     v = m["video"]
-    header = header.replace('<p id="meta"></p>', f'<p id="meta">{m["count"]} diagrams. Source: <a href="https://github.com/NotCleo/JS-PE">NotCleo/JS-PE</a>.</p>')
+    header = header.replace('<p id="meta"></p>', f'<p id="meta">{m["count"]} diagrams.</p>')
     header = header.replace(" The page follows the light or dark setting of your system.", "")
     header += (f'<div class="video"><video src="../{v["src"]}" poster="../{v["poster"]}" controls preload="none" playsinline></video>'
                f'<p>This video shows {v["diagrams"]} of the diagrams in {v["seconds"]} s. <a href="../{v["src"]}" download="cleo_diagrams.mp4">Download the MP4</a></p></div>')
     items = {s["key"]: s for s in m["sections"]}
-    body, index, records = "", "", []
+    body, heads, records = "", [], []
     main = re.search(r'<main id="gallery">(.*?)</main>', page, re.S)[1]
     found = re.findall(r'<section id="([\w-]+)"([^>]*)>(.*?)</section>', main, re.S)
     found += [(k, "", f"<h2>{E(s['title'])}</h2>") for k, s in items.items() if k not in {f[0] for f in found}]
@@ -93,15 +90,10 @@ def build(root, link):
                          " ".join(p["title"] for p in w["panels"])) for (i, t), w in zip(links, waves)]
         elif key in items:
             for d in items[key]["items"]:
-                extra += picture(d, link)
+                extra += picture(d, link, steps)
                 links.append((d["id"], d["title"]))
                 records.append((d["id"], d["title"], " ".join([d.get("description", ""), *d.get("bullets", [])]) or d["title"]))
         body += f'<section id="{key}"{attrs}>{fix(inner)}{extra}</section>\n'
         title = re.search(r"<h2>(.*?)</h2>", inner, re.S)[1]
-        index += f'<h2><a href="#{key}">{title}</a></h2>'
-        if links:
-            index += "<ol>" + "".join(f'<li><a href="#{E(i)}">{E(t)}</a></li>' for i, t in links) + "</ol>"
-    sub = fix(re.search(r'<p class="sub">(.*?)</p>', page, re.S)[1])
-    return (f'<div class="wrap"><header>{header}</header><nav aria-label="Diagram index" id="index-top"><p class="sub">{sub}</p>'
-            f'<details id="idx" open><summary>Index of diagrams</summary><div id="index">{index}</div></details></nav>'
-            f'<main id="gallery">{body}</main></div>'), records
+        heads += [(2, key, html.unescape(title)), *((3, i, x) for i, x in links)]
+    return f'<header>{spots(["index-top", "index", "idx"])}{header}</header>\n<div id="gallery">{body}</div>\n', records, heads

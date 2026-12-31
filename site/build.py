@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the whole site into _site/.   build.py [REF]   REF = branch, tag or commit of JS-PE (default: the word in site/REF)
 
-Pages come from JS-PE's Markdown at REF, the gallery from the files of this repository. Run it through ../site.sh, which also checks the result.
+One page per node of the map, from the documents that nav.toml lists for it (JS-PE's Markdown at REF); the gallery comes from the files of this repository. Run it through ../site.sh, which also checks the result.
 JSPE=<folder> uses another clone of JS-PE (default ../JS-PE, cloned when missing; only fetched, never changed). OFFLINE=1 does not fetch.
 """
 import html
@@ -60,6 +60,7 @@ def source(ref):
 
 
 def out_path(p):
+    """the page a document had of its own until December 2026; it now sends the reader on"""
     d, f = posixpath.split(p)
     return "readme.html" if p == "README.md" else posixpath.join(d, "index.html") if f == "README.md" else p[:-3] + ".html"
 
@@ -67,10 +68,20 @@ def out_path(p):
 def url(target, page):
     """relative address of a site file, seen from another one; folder/index.html is written folder/"""
     path, _, frag = target.partition("#")
+    if path == page and frag:
+        return "#" + frag
     r = posixpath.relpath(path, posixpath.dirname(page) or ".")
     if posixpath.basename(r) == "index.html":
         r = r[:-10] or "./"
     return r + ("#" + frag if frag else "")
+
+
+class Piece:
+    """one document, or one section of it, on the page of a node"""
+    def __init__(self, entry, key):
+        self.entry, self.key, self.page = entry, key, key + "/index.html"
+        self.path, _, self.sec = entry.partition("#")
+        self.moved, self.ids, self.root, self.level = {}, {}, True, 2
 
 
 class Site:
@@ -82,55 +93,69 @@ class Site:
         self.dirs = {posixpath.dirname(f) for f in files} | {str(d) for f in files for d in Path(f).parents}
         self.docs = sorted(f for f in files if f.endswith(".md") and not f.startswith(tuple(CFG["skip"])))
         self.arrange()
-        self.summaries()
 
     def arrange(self):
-        named = {p for g in GROUPS for _, ps in g["sections"] for p in ps}
-        left = [d for d in self.docs if d not in named]
-        self.menu = {}
+        named = {p for g in GROUPS for p in g["docs"]}
+        left, entries = [d for d in self.docs if d not in named], []
         for g in GROUPS:
-            self.menu[g["key"]] = secs = []
-            for head, pats in g["sections"]:
-                pages = []
-                for p in pats:
-                    hit = [d for d in left if d.startswith(p[:-1])] if p.endswith("*") else [p] if p in self.docs else []
-                    if not hit:
-                        print(f"warning: nav.toml names {p}, which is not in JS-PE at {self.ref}")
-                    left = [d for d in left if d not in hit]
-                    pages += hit
-                secs.append((head, pages))
+            for p in g["docs"]:
+                hit = [d for d in left if d.startswith(p[:-1])] if p.endswith("*") else [p] if p.split("#")[0] in self.docs else []
+                if not hit:
+                    print(f"warning: nav.toml names {p}, which is not in JS-PE at {self.ref}")
+                left = [d for d in left if d not in hit]
+                entries += [(h, g["key"]) for h in hit]
         if left:
             print("warning: not in nav.toml, put at the end of Overview:", *left)
-            self.menu["overview"].append(("More", left))
-        self.order = [(g["key"], p) for g in GROUPS for _, ps in self.menu[g["key"]] for p in ps]
-        self.group = {p: k for k, p in self.order}
+        order = [g["key"] for g in GROUPS]
+        self.pieces = [Piece(e, k) for e, k in sorted(entries + [(d, "overview") for d in left], key=lambda e: order.index(e[1]))]
+        self.of = {}                                            # document -> its pieces, sections first
+        for x in self.pieces:
+            self.of.setdefault(x.path, []).append(x)
+        for xs in self.of.values():
+            xs.sort(key=lambda x: not x.sec)
+            for x in xs[:-1]:
+                if not xs[-1].sec:
+                    xs[-1].moved[x.sec] = f'<p>On its own page: <a href="#{x.sec}">{E(self.label(x))}</a>.</p>'
+        self.names = {}
 
     def text(self, p):
-        return (self.src / p).read_text()
+        t = (self.src / p).read_text()
+        return re.sub(r"^\[Root README\]\(.*\n", "", t, flags=re.M)    # the line of links at the top of a document: the sidebar does that here
 
-    def label(self, p):
-        h = re.search(r"^# (.+)$", self.text(p), re.M)
-        return CFG["labels"].get(p) or re.sub(r"[`*]", "", h[1] if h else p)
+    def label(self, x):
+        h = re.search(r"^# (.+)$", self.text(x.path), re.M)
+        return CFG["labels"].get(x.entry) or re.sub(r"[`*]", "", h[1] if h else x.path)
 
-    def summaries(self):
-        """what the index tables of JS-PE say about a page, else its first sentence"""
-        self.about = {}
-        for table in ("docs/README.md", "docs/spec/README.md", "files/README.md", "docs/history/README.md", "template/README.md"):
-            for row in re.findall(r"^\|(.+)\|$", self.text(table) if table in self.files else "", re.M):
-                cells = [c.strip() for c in row.split("|")]
-                m = re.match(r"\[[^\]]+\]\(([^)#]+)\)$", cells[0])
-                p = m and posixpath.normpath(posixpath.join(posixpath.dirname(table), m[1]))
-                if m and p in self.docs:
-                    self.about.setdefault(p, self.words(cells[1]))
-        for p in self.docs:
-            if p not in self.about:
-                body = re.sub(r"^(```.*?^```|<!--.*?-->|\|.*?$|#.*?$|\[!.*?$|\[Root README.*?$)", "", self.text(p), flags=re.M | re.S)
-                first = next((x for x in (self.words(re.sub(r"^\s*([-*]|\d+\.) ", "", l)) for l in body.splitlines()) if len(x) > 25), "")
-                s = re.split(r"(?<=[.:]) ", first)[0].rstrip(":.")
-                self.about[p] = s if len(s) < 170 else s[:160].rsplit(" ", 1)[0] + " …"
-        for g in GROUPS:
-            t = g["nav_summary"]
-            g["text"] = t[0].upper() + t[1:]
+    def scan(self, i):
+        """the anchors of a piece as its document has them, the first one is its own; and whether it has a title"""
+        x = self.pieces[i]
+        out, heads = md.Renderer(lambda h: h, lambda s: s, lambda s: None)(self.text(x.path), take=x.sec, moved=x.moved)
+        ids = re.findall(r"""<[a-z][^<>]*?\s(?:id|name)="([^"]+)\"""", out)
+        titled = bool(x.sec) or bool(re.search(r"^# .", re.sub(r"^```.*?^```", "", self.text(x.path), flags=re.M | re.S), re.M))
+        return ([heads[0][1]] if titled else []) + ids, titled
+
+    def place(self, scans, reserved):
+        """gives every anchor its name on the page: its own, or with the name of the document in front when an earlier one has it"""
+        taken = {}
+        for x, (ids, titled) in zip(self.pieces, scans):
+            on = taken.setdefault(x.key, {"main", "menu"} | (reserved if x.key == "gallery" else set()))
+            pre = md.slug(self.label(x))
+            if not titled:
+                ids = [None, *ids]
+            for i in dict.fromkeys(ids):
+                n = base = i if i and i not in on else f"{pre}-{i}" if i else pre
+                k = 1
+                while n in on:
+                    k += 1
+                    n = f"{base}-{k}"
+                on.add(n)
+                x.ids[i] = n
+            x.anchor, x.titled = x.ids[ids[0]], titled
+            first = next(y for y in self.pieces if y.key == x.key) is x
+            title = next(g["title"] for g in GROUPS if g["key"] == x.key)
+            if first and self.label(x) == title:                # the page has this title already
+                x.root = False
+            x.level = (2 if titled else 3) - (not x.root)
 
     @staticmethod
     def words(t):
@@ -142,22 +167,32 @@ class Site:
     def github(self, p, frag=""):
         return f"{REPO}/{'tree' if p in self.dirs else 'blob'}/{self.at}/{p}" + ("#" + frag if frag else "")
 
-    def link(self, href, page, base):
+    def where(self, doc, frag=""):
+        """address of a document or of an anchor in it: page of the node#name there"""
+        for x in self.of[doc]:
+            if frag in x.ids if frag else not x.sec or x is self.of[doc][-1]:
+                return x.page + "#" + (x.ids[frag] if frag else x.anchor)
+        return self.of[doc][-1].page + "#" + frag              # no such anchor: check.py reports it
+
+    def link(self, href, page, base, doc=None):
         """href of a document in folder base -> address on the page"""
         m = re.match(re.escape(REPO) + r"/(?:blob|tree)/main/([^#]*)(?:#(.*))?$", href)
         g = re.match(r"https?://notcleo\.github\.io/cleo-gallery/?([^#]*)(?:#(.*))?$", href)
         if g:
-            return url((g[1] or "gallery/index.html") + ("#" + g[2] if g[2] else ""), page)
+            own = next((d for d in self.of if out_path(d) == g[1]), None)
+            return url(self.where(own, g[2] or "") if own else (g[1] or "gallery/index.html") + ("#" + g[2] if g[2] else ""), page)
         if m:
             path, frag = m[1].rstrip("/"), m[2] or ""
+        elif doc and href.startswith("#"):
+            return url(self.where(doc, href[1:]), page) if len(href) > 1 else href
         elif re.match(r"[a-z][a-z0-9+.-]*:|//|#", href):
             return href
         else:
             path, _, frag = href.partition("#")
             path = posixpath.normpath(posixpath.join(base, path))
-        doc = path if path in self.group else posixpath.normpath(path + "/README.md")
-        if doc in self.group and not re.match(r"L\d", frag):
-            return url(out_path(doc) + ("#" + frag if frag else ""), page)
+        doc = path if path in self.of else posixpath.normpath(path + "/README.md")
+        if doc in self.of and not re.match(r"L\d", frag):
+            return url(self.where(doc, frag), page)
         if path.endswith(".pdf") and path in self.files:
             self.used.add(path)
             return url(path, page)
@@ -195,10 +230,10 @@ class Site:
 
     # pages
 
-    def shell(self, page, title, body, desc="", cls="", head="", group=None):
+    def shell(self, page, title, body, desc="", cls="", head="", group=None, heads=()):
         r = lambda t: url(t, page)
-        items = "".join(f'<li><a href="{r(g["key"] + "/index.html")}"' + (' aria-current="true"' if g["key"] == group else "") + f'>{g["title"]}</a>'
-                        + (self.submenu(g["key"], page) if g["key"] == group else "") + "</li>" for g in GROUPS)
+        items = "".join(f'<li><a href="{r(g["key"] + "/index.html")}"' + (' aria-current="page"' if g["key"] == group else "") + f'>{g["title"]}</a>'
+                        + (self.outline(heads) if g["key"] == group else "") + "</li>" for g in GROUPS)
         name = f"{title} · Cleo" if title else "Cleo, a programmable protocol emulator chip"
         return f"""<!DOCTYPE html>
 <html lang="en">
@@ -225,89 +260,89 @@ class Site:
 </header>
 <nav class="side" id="menu" aria-label="Pages"><ul>{items}</ul></nav>
 {body}
-<footer class="foot"><p>Built from <a href="{REPO}">NotCleo/JS-PE</a> at {self.stamp()}. Apache-2.0. <a href="{CFG['site_repo']}">How this site is made</a>.</p></footer>
 <dialog class="search" aria-label="Search"><form method="dialog"><input type="search" placeholder="Search all pages" aria-label="Search all pages" autocomplete="off" spellcheck="false"><button>Close</button></form><p class="state" role="status"></p><ol></ol></dialog>
 <script src="{r('assets/site.js')}" defer></script>
 </body>
 </html>
 """
 
-    def stamp(self):
-        return (f'<a href="{REPO}/tree/{self.ref}"><code>{self.ref}</code></a>' if self.tag else
-                f'<a href="{REPO}/tree/{self.sha}"><code>{E(self.ref)}</code> ({self.sha[:7]})</a>')
-
-    def submenu(self, key, page):
-        out = ""
-        if key == "gallery":
-            out = f'<ul><li><a href="{url("gallery/index.html", page)}">Diagrams and waveforms</a></li></ul>'
-        for head, pages in self.menu[key]:
-            li = "".join(f'<li><a href="{url(out_path(p), page)}"' + (' aria-current="page"' if out_path(p) == page else "") +
-                         f">{E(self.label(p))}</a></li>" for p in pages)
-            out += (f'<p>{head}</p>' if head else "") + f"<ul>{li}</ul>"
-        return out
+    @staticmethod
+    def outline(heads):
+        """the headings of the page for the sidebar, three levels"""
+        out, depth = "", 1
+        for l, i, t in [h for h in heads if h[0] <= 4]:
+            l = min(l, depth + 1)
+            out += "<ul>" if l > depth else "</li>" + "</ul></li>" * (depth - l)
+            out, depth = out + f'<li><a href="#{E(i)}">{E(t)}</a>', l
+        return out + "</li></ul>" * (depth - 1)
 
     def doc(self, i):
+        """one piece as html"""
         self.used, self.lost = set(), []
-        key, p = self.order[i]
-        page, base, title = out_path(p), posixpath.dirname(p), self.label(p)
-        g = next(g for g in GROUPS if g["key"] == key)
-        body, heads = md.Renderer(lambda h: self.link(h, page, base), lambda s: self.image(s, base, page), lambda s: self.size(s, base))(self.text(p))
-        if not any(l == 1 for l, _, _ in heads):
-            body = f"<h1>{E(title)}</h1>\n" + body
-        toc, sub = "", ""
-        for l, s, t in [h for h in heads if h[0] in (2, 3)] + [(2, None, "")]:
-            a = f'<a href="#{E(s or "")}">{E(t)}</a>'
-            if l == 3 and toc:
-                sub += f"<li>{a}</li>"
-                continue
-            toc += (f"<ul>{sub}</ul>" if sub else "") + ("</li>" if toc else "") + (f"<li>{a}" if s else "")
-            sub = ""
-        n = len([h for h in heads if h[0] in (2, 3)])
-        tocs = (f'<aside class="toc" aria-label="On this page"><p>On this page</p><ul>{toc}</ul></aside>',
-                f'<details class="toc-small"><summary>On this page</summary><ul>{toc}</ul></details>') if n > 1 else ("", "")
-        near = [("prev", "Previous", i - 1), ("next", "Next", i + 1)]
-        pager = "".join(f'<a class="{c}" rel="{c}" href="{url(out_path(self.order[j][1]), page)}"><small>{w}</small>{E(self.label(self.order[j][1]))}</a>'
-                        for c, w, j in near if 0 <= j < len(self.order))
-        weight = ' data-pagefind-weight="0.2"' if p.endswith("prompts.md") else ""
-        full = f"""<div class="page"><main id="main">
-<p class="crumb"><a href="{url(key + '/index.html', page)}">{g['title']}</a><span>Source: <a href="{self.github(p)}">{p}</a> at {self.stamp()}</span></p>
-{tocs[1]}
-<article class="md" data-pagefind-body{weight}>
-{body}</article>
-<nav class="pager" aria-label="Previous and next page">{pager}</nav>
-</main>{tocs[0]}</div>"""
-        self.write(page, self.shell(page, title, full, self.about[p], "doc", f'<meta data-pagefind-meta="group[content]" content="{g["title"]}">\n', key))
-        ids = [s for _, s, _ in heads]
-        return page, self.used, self.lost, ids
+        x = self.pieces[i]
+        base = posixpath.dirname(x.path)
+        r = md.Renderer(lambda h: self.link(h, x.page, base, x.path), lambda s: self.image(s, base, x.page), lambda s: self.size(s, base))
+        body, heads = r(self.text(x.path), lambda i: x.ids.get(i, i), x.sec, x.moved, x.level, x.root)
+        label = self.label(x)
+        if x.titled and x.root:
+            heads[0] = (2, x.anchor, label)
+        elif not x.titled and x.root:
+            body, heads = f'<h2 id="{x.anchor}">{E(label)}</h2>\n' + body, [(2, x.anchor, label), *heads]
+        else:
+            body = f'<span id="{x.anchor}"></span>\n' + body
+        return body, heads, self.used, self.lost
 
     def write(self, page, text):
         f = OUT / page
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(text)
 
-    def groups(self):
+    def nodes(self, done):
+        """the page of every node except Gallery and Downloads -> the documents of the gallery's page"""
+        weight = lambda x: ' data-pagefind-weight="0.2"' if x.path.endswith("prompts.md") else ""
+        gal = None
         for g in GROUPS:
-            key = g["key"]
-            if key in ("gallery", "downloads"):
-                continue
-            page, out = key + "/index.html", ""
-            card = lambda p: f'<li><a href="{url(out_path(p), page)}">{E(self.label(p))}</a><span>{E(self.about[p][:1].upper() + self.about[p][1:])}</span></li>'
-            if g.get("links"):
-                out += '<ul class="steps">' + "".join(f'<li><a href="{self.link(t, page, "")}">{E(n)}</a></li>' for t, n in g["links"]) + "</ul>"
-            for head, pages in self.menu[key]:
-                out += (f"<h2>{head}</h2>" if head else "") + '<ul class="cards">' + "".join(map(card, pages)) + "</ul>"
-            main = self.menu[key][0][1][0]
-            secs = [h for h in md.Renderer(lambda h: h, lambda s: s, lambda s: None)(self.text(main))[1] if h[0] == 2]
-            if len(secs) > 3 and not g.get("links"):
-                out += f"<h2>Sections of {E(self.label(main))}</h2><ul class=\"secs\">" + "".join(
-                    f'<li><a href="{url(out_path(main) + "#" + s, page)}">{E(t)}</a></li>' for _, s, t in secs[:40]) + "</ul>"
-            self.plain(page, g, out)
+            mine = [(x, *d) for x, d in zip(self.pieces, done) if x.key == g["key"]]
+            text = "".join(f'<article class="md">\n{body}</article>\n' for _, body, *_ in mine)
+            heads = [h for m in mine for h in m[2]]
+            for x, body, *_ in mine:                            # a small page per document, only for the search index
+                f = ROOT / "build" / "index" / out_path(x.path).replace(".html", "~" + x.sec + ".html" if x.sec else ".html")
+                f.parent.mkdir(parents=True, exist_ok=True)
+                title = "" if x.root else f"<h1>{g['title']}</h1>"
+                f.write_text(f'<html lang="en"><body data-pagefind-body{weight(x)}><i data-pagefind-meta="title:{E(self.label(x))}"></i><i data-pagefind-meta="group:{g["title"]}"></i>'
+                             f'<i data-pagefind-meta="node:{g["key"]}/"></i><i data-pagefind-meta="at:{E(x.anchor)}"></i>{title}{body}</body></html>')
+            if g["key"] == "gallery":
+                gal = text, heads
+            elif g["key"] != "downloads":
+                self.plain(g, text, heads)
+        return gal
 
-    def plain(self, page, g, out):
-        near = "".join(f'<li>{w}: ' + ", ".join(f'<a href="{url(k + "/index.html", page)}">{graph.title(GROUPS, k)}</a>' for k in ks) + "</li>" for w, ks in
-                       (("Comes from", [x["key"] for x in GROUPS if g["key"] in x["to"]]), ("Leads to", g["to"])) if ks)
-        body = f'<div class="page"><main id="main"><div class="md group"><h1>{g["title"]}</h1><p class="lead">{E(g["text"])}.</p>{out}<ul class="near">{near}</ul></div></main></div>'
-        self.write(page, self.shell(page, g["title"], body, g["text"], "doc", "", g["key"]))
+    def plain(self, g, out, heads):
+        page, i = g["key"] + "/index.html", GROUPS.index(g)
+        pager = "".join(f'<a class="{c}" rel="{c}" href="{url(GROUPS[j]["key"] + "/index.html", page)}"><small>{w}</small>{GROUPS[j]["title"]}</a>'
+                        for c, w, j in (("prev", "Previous", i - 1), ("next", "Next", i + 1)) if 0 <= j < len(GROUPS))
+        body = (f'<div class="page"><main id="main">\n<div class="md"><h1>{g["title"]}</h1></div>\n{out}'
+                f'<nav class="pager" aria-label="Previous and next page">{pager}</nav>\n</main></div>')
+        self.write(page, self.shell(page, g["title"], body, g["text"], "doc", "", g["key"], heads))
+
+    def old_pages(self):
+        """every document had a page of its own: its address, with every #anchor, leads to the place on the page of the node"""
+        moved = {}
+        for d in self.of:
+            page, main = out_path(d), self.of[d][-1]
+            to = {i: url(self.where(d, i), page) for x in self.of[d] for i, n in x.ids.items() if i and (n != i or x is not main)}
+            moved[page] = {"": url(main.page + ("#" + main.anchor if main.root else ""), page), **to}
+        for page, to in CFG["old"].items():
+            moved[page] = {"": url(to, page)}
+        for page, to in moved.items():
+            base = to[""].split("#")[0]
+            self.write(page, f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Cleo</title><meta name="robots" content="noindex">
+<script>const to={json.dumps(to, separators=(",", ":")).replace("<", "\\u003c")},h=decodeURIComponent(location.hash.slice(1));location.replace(to[h]||{json.dumps(base)}+"#"+h)</script>
+<noscript><meta http-equiv="refresh" content="0; url={E(to[""])}"></noscript></head>
+<body><p>This text is now at <a href="{E(to[""])}">another address</a>.</p></body></html>
+""")
+        return moved
 
     def downloads(self):
         page, g = "downloads/index.html", next(g for g in GROUPS if g["key"] == "downloads")
@@ -328,35 +363,25 @@ class Site:
                                                 ("Project history, 20 s", "video/cleo_history.mp4"), ("Diagrams, one after the other", "video/cleo_diagrams.mp4"))]
         here = "".join(f'<tr><td><a href="{url(p, page)}">{t}</a></td><td>{mb(f.stat().st_size)}</td></tr>' for t, p, f in local)
         t = '<div class="tw"><table><thead><tr><th>File</th><th>Size</th></tr></thead><tbody>'
-        out = (f'<h2>Release</h2><p><a href="{E(rel["html_url"])}">{E(rel["name"])}</a>' + (f', tag <code>{E(rel["tag_name"])}</code>' if rel["tag_name"] else "") + "</p>" +
-               (f"{t}{rows}</tbody></table></div>" if rows else "") + f"<h2>Card and videos</h2>{t}{here}</tbody></table></div>"
-               f'<h2>Source</h2>{md.code(f"git clone {REPO}" + (f" && cd JS-PE && git checkout {self.ref}" if self.tag else ""), "sh")}'
-               f'<p><a href="{REPO}/archive/{self.at}.zip">ZIP of the source at {E(self.ref)}</a></p>')
-        self.plain(page, g, out)
+        h2 = lambda i, s: f'<h2 id="{i}">{s}</h2>'
+        out = ('<div class="md">' + h2("release", "Release") + f'<p><a href="{E(rel["html_url"])}">{E(rel["name"])}</a>' + (f', tag <code>{E(rel["tag_name"])}</code>' if rel["tag_name"] else "") + "</p>" +
+               (f"{t}{rows}</tbody></table></div>" if rows else "") + h2("card-and-videos", "Card and videos") + f"{t}{here}</tbody></table></div>"
+               f'{h2("source", "Source")}{md.code(f"git clone {REPO}" + (f" && cd JS-PE && git checkout {self.ref}" if self.tag else ""), "sh")}'
+               f'<p><a href="{REPO}/archive/{self.at}.zip">ZIP of the source at {E(self.ref)}</a></p></div>\n')
+        self.plain(g, out, [(2, "release", "Release"), (2, "card-and-videos", "Card and videos"), (2, "source", "Source")])
         return self.used
 
-    def tagline(self):
-        """the bold line under the README's title and motto, else the first paragraph of its intro section"""
-        t = self.text("README.md")
-        m = (re.search(r"^# .+\n+(?:\*[^*\n]+\*\n+)?\*\*([^\n]+)\*\*$", t, re.M) or
-             re.search(r"^## (?:What it is|1\. .*)\n+([A-Za-z][^\n]*(?:\n[^\n]+)*)", t, re.M))
-        if not m:
-            sys.exit(f"README.md at {self.ref} has no bold line under its title and no intro section with a paragraph: see tagline() in build.py")
-        return m[1]
-
     def cover(self):
-        lead = self.tagline()
-        lst = "".join(f'<li><a href="{g["key"]}/">{g["title"]}</a><span>{E(g["text"])}</span></li>' for g in GROUPS)
+        home = CFG["home"]
         # old addresses: every #id of the gallery was on this page, so any # that is not of the cover goes on to gallery/
-        jump = '<script>if(location.hash.length>1&&!/^#(main|c-)/.test(location.hash))location.replace("gallery/"+location.search+location.hash)</script>\n'
+        jump = '<script>if(location.hash.length>1&&!/^#main$/.test(location.hash))location.replace("gallery/"+location.search+location.hash)</script>\n'
         head = '<link rel="stylesheet" href="assets/cover.css">\n'
         body = f"""<main id="main" class="cover">
-<div class="hero"><h1>Cleo</h1><p>{E(self.words(lead))}</p>
+<div class="hero"><h1>{E(home["title"])}</h1><p class="motto">{E(home["motto"])}</p><p>{E(home["line"])}</p>
 <noscript><p class="nojs">Old links that end in <code>#name</code> need JavaScript. Without it, open the <a href="gallery/">gallery</a> and add the part from the # on to its address: <code>gallery/#name</code>.</p></noscript></div>
 <div class="map" role="group" aria-label="Map of the project">{graph.svg(GROUPS, "at")}{graph.svg(GROUPS, "atm")}<div class="tip" hidden></div></div>
-<section class="list" aria-labelledby="c-pages"><h2 id="c-pages">All pages</h2><ul>{lst}</ul></section>
 </main>"""
-        self.write("index.html", self.shell("index.html", "", body, self.words(lead), "home", head).replace(
+        self.write("index.html", self.shell("index.html", "", body, home["line"], "home", head).replace(
             '<meta charset="utf-8">\n', '<meta charset="utf-8">\n' + jump, 1).replace(
             '<script src="assets/site.js" defer>', '<script src="assets/cover.js" defer></script>\n<script src="assets/site.js" defer>'))
         lost = '<main id="main" class="cover"><div class="hero"><h1>No such page</h1><p>Try the <a href="/cleo-gallery/">start page</a> or the search.</p></div></main>'
@@ -364,13 +389,37 @@ class Site:
                    .replace('="favicon', '="/cleo-gallery/favicon').replace('href="./"', 'href="/cleo-gallery/"')
                    .replace('<li><a href="', '<li><a href="/cleo-gallery/'))
 
-    def gallery(self):
+    def steps(self, html_):
+        """the step lists of diagrams/README.md, taken out of its html -> {title: list with its anchor}, the html that is left"""
+        found = {}
+        titles = {html.unescape(t) for t in re.findall(r'"title": "([^"]+)"', (ROOT / "manifest.json").read_text())}
+
+        def one(m):
+            title = html.unescape(re.sub(r"<[^>]+>", "", m[2]))
+            if title not in titles or "<details" not in m[3]:
+                return m[0]
+            found[title] = f'<div class="md steps" id="{m[1]}">{re.sub(r"<picture>.*?</picture>", "", m[3], flags=re.S)}</div>'
+            return ""
+        left = re.sub(r'<h4 id="([^"]+)">(.*?)<a class="perma".*?</h4>\n(.*?)(?=<h[1-4] |</article>)', one, html_, flags=re.S)
+        return found, left
+
+    def gallery_ids(self):
+        self.used, self.lost = set(), []
+        return set(re.findall(r'\sid="([^"]+)"', gallery.build(ROOT, lambda u: u, {})[0]))
+
+    def gallery(self, text, heads):
         page = "gallery/index.html"
         self.used, self.lost = set(), []
         root = lambda u: self.link(u, page, "") if u.startswith("http") else u if u.startswith("#") else "../" + u
-        body, records = gallery.build(ROOT, root)
-        self.write(page, self.shell(page, "Gallery", f'<div id="main">{body}</div>', self.words(GROUPS[[g["key"] for g in GROUPS].index("gallery")]["text"]),
-                                    "gal", '<link rel="stylesheet" href="../assets/gallery.css">\n<script src="../assets/gallery.js" defer></script>\n', "gallery"))
+        steps, text = self.steps(text)
+        n = len(steps)
+        body, records, top = gallery.build(ROOT, root, steps)
+        if steps:
+            sys.exit(f"steps without a picture in the gallery: {list(steps)}")
+        print(f"{n} step lists put below their pictures")
+        heads = [h for h in heads if f'<h{h[0]} id="{h[1]}"' in text]
+        self.write(page, self.shell(page, "Gallery", f'<div class="page"><main id="main">{body}{text}</main></div>', next(g["text"] for g in GROUPS if g["key"] == "gallery"),
+                                    "gal", '<link rel="stylesheet" href="../assets/gallery.css">\n<script src="../assets/gallery.js" defer></script>\n', "gallery", top + heads))
         return records
 
 
@@ -382,12 +431,9 @@ def copy(src, dst):
         shutil.copyfile(src, dst)
 
 
-def index(site, records):
-    """search index: the documents, and one small page per gallery entry that carries its real address"""
+def index(records):
+    """search index: the documents (written by nodes()), and one small page per gallery entry; each carries its real address"""
     tmp = ROOT / "build" / "index"
-    shutil.rmtree(tmp, ignore_errors=True)
-    for _, p in site.order:
-        copy(OUT / out_path(p), tmp / out_path(p))
     for i, title, text in records:
         f = tmp / "gallery" / f"{i}.html"
         f.parent.mkdir(exist_ok=True)
@@ -406,29 +452,41 @@ def main():
         if f != "index.html" and not f.startswith(("site/", ".git")) and (ROOT / f).is_file():
             copy(ROOT / f, OUT / f)
     shutil.copytree(SITE / "assets", OUT / "assets")
-    global DOC
-    DOC = site.doc
-    with multiprocessing.get_context("fork").Pool(min(8, os.cpu_count() or 2)) as pool:
-        done = pool.map(run_doc, range(len(site.order)), chunksize=2)
+    shutil.rmtree(ROOT / "build" / "index", ignore_errors=True)
+    for g in GROUPS:
+        g["text"] = g["nav_summary"][0].upper() + g["nav_summary"][1:]
+    global SITE_
+    SITE_ = site
+    todo, ctx = range(len(site.pieces)), multiprocessing.get_context("fork")
+    with ctx.Pool(min(8, os.cpu_count() or 2)) as pool:
+        scans = pool.map(run_scan, todo, chunksize=2)
+    site.place(scans, site.gallery_ids())
+    with ctx.Pool(min(8, os.cpu_count() or 2)) as pool:         # a second pool: its processes know the new names
+        done = pool.map(run_doc, todo, chunksize=2)
     used, lost = set(site.downloads()), []
-    for _, u, l, _ in done:
+    for x, (_, _, u, l) in zip(site.pieces, done):
         used |= u
         lost += l
-    site.groups()
+    moved = site.old_pages()
     site.cover()
-    records = site.gallery()
+    records = site.gallery(*site.nodes(done))
     lost += site.lost
     for u in used:
         copy(site.src / u, OUT / u)
-    index(site, records)
-    (OUT / "build.json").write_text(json.dumps({"ref": site.ref, "commit": site.sha, "pages": sorted(d[0] for d in done)}, indent=1))
+    index(records)
+    pages = [g["key"] + "/index.html" for g in GROUPS]
+    (OUT / "build.json").write_text(json.dumps({"ref": site.ref, "commit": site.sha, "pages": pages, "moved": moved}, indent=1))
     for page, href in lost:
         print(f"warning: {page} links to {href}, which is not in JS-PE")
-    print(f"{len(done)} documents, {len(GROUPS)} group pages, cover; {len(records)} gallery entries; JS-PE {site.ref} {site.sha[:7]}")
+    print(f"{len(done)} documents on {len(GROUPS)} pages, cover; {len(records)} gallery entries; {len(moved)} old pages that lead on; JS-PE {site.ref} {site.sha[:7]}")
+
+
+def run_scan(i):
+    return SITE_.scan(i)
 
 
 def run_doc(i):
-    return DOC(i)
+    return SITE_.doc(i)
 
 
 if __name__ == "__main__":

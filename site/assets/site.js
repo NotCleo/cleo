@@ -13,8 +13,7 @@ const menuBtn = $(".menu"), menu = $("#menu");
 const setMenu = open => { document.body.classList.toggle("menu-open", open); menuBtn.setAttribute("aria-expanded", open); };
 menuBtn.addEventListener("click", () => { setMenu(!document.body.classList.contains("menu-open")); });
 document.addEventListener("click", e => { if (!e.target.closest("#menu, .menu")) setMenu(false); });
-const here = $("#menu [aria-current=page]");
-if (here) menu.scrollTop = here.offsetTop - menu.clientHeight / 2;
+menu.addEventListener("click", e => { if (e.target.closest("a")) setMenu(false); });
 
 // copy buttons, and keyboard scrolling where a table or a code block is wider than the page
 $$(".can-copy").forEach(c => {
@@ -40,13 +39,11 @@ const reveal = () => {
 };
 reveal();
 addEventListener("hashchange", reveal);
-$$(".toc-small a").forEach(a => a.addEventListener("click", () => { $(".toc-small").open = false; }));
 
-// "On this page": mark the section that is being read
-const toc = $(".toc");
-if (toc) {
-  const links = new Map($$("a", toc).map(a => [decodeURIComponent(a.hash.slice(1)), a]));
-  const heads = $$(".md :is(h2, h3)[id]").filter(h => links.has(h.id));
+// sidebar: mark the section that is being read and open its part of the list
+const links = new Map($$("a[href^='#']", menu).map(a => [decodeURIComponent(a.hash.slice(1)), a]));
+const heads = [...links.keys()].map(id => document.getElementById(id)).filter(Boolean);
+if (heads.length) {
   let on = null, due = false;
   const mark = () => {
     due = false;
@@ -54,12 +51,12 @@ if (toc) {
     while (lo < hi) { const m = (lo + hi) >> 1; heads[m].getBoundingClientRect().top < 120 ? lo = m + 1 : hi = m; }
     const a = lo ? links.get(heads[lo - 1].id) : null;
     if (a === on) return;
-    $$(".on, .open", toc).forEach(x => x.classList.remove("on", "open"));
+    $$(".on, .open", menu).forEach(x => x.classList.remove("on", "open"));
     if ((on = a)) {
       a.classList.add("on");
       for (let li = a.closest("li"); li; li = li.parentElement.closest("li")) li.classList.add("open");
-      const r = a.getBoundingClientRect(), t = toc.getBoundingClientRect();
-      if (r.top < t.top + 40 || r.bottom > t.bottom - 20) toc.scrollTop += r.top - t.top - t.height / 3;
+      const r = a.getBoundingClientRect(), t = menu.getBoundingClientRect();
+      if (r.top < t.top + 40 || r.bottom > t.bottom - 20) menu.scrollTop += r.top - t.top - t.height / 3;
     }
   };
   addEventListener("scroll", () => { if (!due) { due = true; requestAnimationFrame(mark); } }, { passive: true });
@@ -91,11 +88,15 @@ const search = async () => {
   if (!r || mine !== turn) return;
   const hits = await Promise.all(r.results.slice(0, 12).map(x => x.data()));
   if (mine !== turn) return;
-  state.textContent = r.results.length ? `${r.results.length} page${r.results.length > 1 ? "s" : ""}` + (r.results.length > 12 ? ", the best 12 shown" : "") : "Nothing found. Try a shorter word.";
+  state.textContent = r.results.length ? `${r.results.length} result${r.results.length > 1 ? "s" : ""}` + (r.results.length > 12 ? ", the best 12 shown" : "") : "Nothing found. Try a shorter word.";
   list.replaceChildren(...hits.flatMap(h => {
+    if (h.meta.node) {   // a document on the page of its node: the best two sections, else its start
+      const top = h.sub_results.filter(s => s.anchor && s.anchor.id !== h.meta.at).sort((a, b) => b.weighted_locations.length - a.weighted_locations.length).slice(0, 2);
+      const where = h.meta.group === h.meta.title ? h.meta.group : `${h.meta.group}, ${h.meta.title}`;
+      return top.length ? top.map(s => row(`${ROOT}${h.meta.node}#${encodeURIComponent(s.anchor.id)}`, s.title.replace(/#$/, ""), where, s.excerpt)) : [row(`${ROOT}${h.meta.node}#${encodeURIComponent(h.meta.at)}`, h.meta.title, h.meta.group, h.excerpt)];
+    }
     if (h.meta.url) return [row(ROOT + h.meta.url, h.meta.title, h.meta.group, h.excerpt)];
-    const top = h.sub_results?.filter(s => s.url !== h.url).sort((a, b) => b.weighted_locations.length - a.weighted_locations.length).slice(0, 2) || [];
-    return top.length ? top.map(s => row(s.url, s.title.replace(/#$/, ""), `${h.meta.group}, ${h.meta.title.replace(/#$/, "")}`, s.excerpt)) : [row(h.url, h.meta.title.replace(/#$/, ""), h.meta.group, h.excerpt)];
+    return [row(h.url, h.meta.title, h.meta.group, h.excerpt)];
   }));
 };
 $(".find").addEventListener("click", openSearch);

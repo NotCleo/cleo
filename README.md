@@ -2,7 +2,7 @@
 
 The website of [Cleo](https://github.com/NotCleo/JS-PE), a programmable protocol emulator chip: https://notcleo.github.io/cleo-gallery/
 
-It has every documentation page of JS-PE, made from its Markdown at build time, and the gallery of diagrams and waveforms.
+The start page is a map of the project. Each node of the map opens one page with everything on its subject: the documents of JS-PE that belong to it, made from their Markdown at build time, or the gallery of diagrams and waveforms.
 
 ## Build
 
@@ -14,13 +14,15 @@ It has every documentation page of JS-PE, made from its Markdown at build time, 
 
 ## The site's files, in `site/`
 
-- `nav.toml`: page groups, the arrows and places of the map on the cover, which page is in which group, short names for the menu. `nav_summary` says in a few words what a group is for; take the wording from the document it opens. A new page of JS-PE that is not listed goes to the end of Overview, with a warning.
-- `build.py`: fetches JS-PE, writes the pages, copies the pictures they use, makes the search index (Pagefind). Links to a page of JS-PE go to the page here, links to other files go to GitHub at the same commit or tag.
-- `md.py`: Markdown to HTML with GitHub's anchors. `gallery.py`: the page `gallery/`. `graph.py`: the map on the cover.
-- `check.py`: every link, anchor and picture of `_site/`, and every old address of the gallery.
+- `nav.toml`: the nodes, their places and arrows on the map, and which documents of JS-PE are on which page, in reading order. A document is named nowhere else. One section of a document can stand on another page: `file.md#section`. A new document of JS-PE that is not listed goes to the end of Overview, with a warning.
+- `build.py`: fetches JS-PE, writes one page per node, copies the pictures they use, makes the search index (Pagefind). An `#anchor` keeps its name; when two documents of a page have the same one, the later gets the name of its document in front. Links to a document go to its place here, links to other files go to GitHub at the same commit or tag.
+- `md.py`: Markdown to HTML with GitHub's anchors. `gallery.py`: the drawings and waveforms of `gallery/`; the step lists of JS-PE's `diagrams/README.md` stand below their pictures. `graph.py`: the map.
+- `check.py`: every link, anchor and picture of `_site/`, that there is no page besides those of the map, and every old address.
 - `assets/`: styles, scripts, fonts (IBM Plex, with its licence). Nothing is loaded from other sites, except the CI badges of JS-PE's README, which come from GitHub.
 
 ## Old addresses
+
+In December 2026 every document had a page of its own, such as `docs/architecture.html`. These addresses, with their `#anchors`, lead to the same text on the page of its node.
 
 The gallery was the start page until December 2026. It is now `gallery/`. `https://notcleo.github.io/cleo-gallery/#<id>` still works: the start page sends every `#id` on to `gallery/#id`. Without JavaScript it cannot do that; it then says to open `gallery/` and add the `#id` there. All files of this repository are served at their old addresses.
 

@@ -1,16 +1,26 @@
-# The page groups of the site, in menu order. Page texts come from JS-PE; the only texts here are nav_summary and the labels.
-#   nav_summary   what the group is for, in the words of the document it opens; no results or claims
-#   to        arrows of the graph on the cover
-#   at, atm   place of the node: column, row on the wide drawing and on the phone drawing
-#   sections  heading (may be empty) and its pages; a pattern takes the pages that no other line names
-# A new .md of JS-PE that no line matches goes to the end of Overview, with a warning.
+# The nodes of the site, in menu order, and the documents of JS-PE on each page. This is the only place where documents are named.
+#   nav_summary   what the page is for: shown at the node on the map and to search engines; no results or claims
+#   to            arrows of the map on the cover
+#   at, atm       place of the node: column, row on the wide drawing and on the phone drawing
+#   docs          the documents of the page in reading order. folder/* takes those that no other line names.
+#                 file.md#section puts one section here and takes it out of the page that has the file.
+# A .md of JS-PE that no line matches goes to the end of Overview, with a warning.
 
 repo = "https://github.com/NotCleo/JS-PE"
 site_repo = "https://github.com/NotCleo/cleo-gallery"
 site_url = "https://notcleo.github.io/cleo-gallery/"
 
-# not pages: instructions for tools, the work log, and a form with blanks. Links to them go to GitHub.
-skip = [".claude/", ".github/", "CLAUDE.md", "PROGRESS.md", "sw/trial/template/"]
+# not on the site: instructions for tools, the work log, a form with blanks, the index of the docs folder. Links to them go to GitHub.
+skip = [".claude/", ".github/", "CLAUDE.md", "PROGRESS.md", "sw/trial/template/", "docs/README.md"]
+
+[home]
+title = "Cleo"
+motto = "Semper Mutans, Semper Idem"
+line = "Submission to Jane Street's Protocol Emulator ASIC Challenge"
+
+# pages that are gone and are not a document of a page: where their address leads
+[old]
+"docs/index.html" = "overview/index.html"
 
 [[group]]
 key = "overview"
@@ -19,9 +29,13 @@ nav_summary = "the whole project in about 15 minutes: the idea, the reasons, the
 to = ["architecture", "story"]
 at = [0, 1]
 atm = [0, 0]
-sections = [
-  ["", ["docs/writeup.md", "README.md", "docs/info.md", "docs/applications.md"]],
-  ["Reference", ["docs/README.md", "docs/spec/requirements.md", "docs/misc.md"]],
+docs = [
+  "docs/writeup.md",
+  "README.md",
+  "docs/info.md",
+  "docs/applications.md",
+  "docs/spec/requirements.md",
+  "docs/misc.md",
 ]
 
 [[group]]
@@ -31,10 +45,17 @@ nav_summary = "the blocks, the timing and the memory of the chip, the host link,
 to = ["isa", "implementation"]
 at = [1, 0]
 atm = [0, 1]
-sections = [
-  ["", ["docs/architecture.md"]],
-  ["Specification", ["docs/spec/README.md", "docs/spec/arch.md", "docs/spec/hostif.md", "docs/spec/pins.md", "docs/spec/memmap.md", "docs/spec/eth_rx.md"]],
-  ["Design notes", ["docs/spec/eth_rtl_design.md", "docs/spec/pio_link_design.md", "src_hardcaml/README.md"]],
+docs = [
+  "docs/architecture.md",
+  "docs/spec/README.md",
+  "docs/spec/arch.md",
+  "docs/spec/hostif.md",
+  "docs/spec/pins.md",
+  "docs/spec/memmap.md",
+  "docs/spec/eth_rx.md",
+  "docs/spec/eth_rtl_design.md",
+  "docs/spec/pio_link_design.md",
+  "src_hardcaml/README.md",
 ]
 
 [[group]]
@@ -44,7 +65,11 @@ nav_summary = "every opcode, guard, register and assembler directive, and how to
 to = ["protocols"]
 at = [2, 0]
 atm = [0, 2]
-sections = [["", ["docs/isa.md", "docs/spec/isa.md", "sw/README.md"]]]
+docs = [
+  "docs/isa.md",
+  "docs/spec/isa.md",
+  "sw/README.md",
+]
 
 [[group]]
 key = "protocols"
@@ -53,9 +78,10 @@ nav_summary = "every program and role, with size, rate, options, tests, wiring a
 to = ["trial", "verification", "try"]
 at = [3, 0]
 atm = [0, 3]
-sections = [
-  ["", ["docs/protocols.md", "docs/spec/programs/README.md"]],
-  ["Design notes", ["docs/spec/programs/*"]],
+docs = [
+  "docs/protocols.md",
+  "docs/spec/programs/README.md",
+  "docs/spec/programs/*",
 ]
 
 [[group]]
@@ -65,10 +91,15 @@ nav_summary = "the rules, the draw and the results for five protocols drawn at r
 to = []
 at = [4, 0]
 atm = [0, 6]
-links = [["docs/protocols.md#8-flexibility-trial", "Rules, draw and results"]]
-sections = [
-  ["", ["docs/trial_logs/README.md"]],
-  ["The five programs", ["docs/spec/programs/tdm_design.md", "docs/spec/programs/lpc_design.md", "docs/spec/programs/em4100_design.md", "docs/spec/programs/qi_design.md", "docs/spec/programs/maple_design.md"]],
+docs = [
+  "docs/protocols.md#8-flexibility-trial",
+  "docs/protocols.md#9-flexibility-trial-pool-status-of-all-25",
+  "docs/spec/programs/tdm_design.md",
+  "docs/spec/programs/lpc_design.md",
+  "docs/spec/programs/em4100_design.md",
+  "docs/spec/programs/qi_design.md",
+  "docs/spec/programs/maple_design.md",
+  "docs/trial_logs/README.md",
 ]
 
 [[group]]
@@ -78,16 +109,21 @@ nav_summary = "from a fresh clone to your own protocol, step by step"
 to = ["gallery"]
 at = [3, 1]
 atm = [0, 4]
-links = [
-  ["template/README.md#1-install", "Set up"],
-  ["template/README.md#3-run-an-existing-protocol", "Run a protocol"],
-  ["template/README.md#6-write-your-own-protocol", "Write your own"],
-  ["template/README.md#7-verify-it", "Verify it"],
-  ["template/README.md#9-the-board", "The board"],
-]
-sections = [
-  ["", ["template/README.md", "template/protocol/README.md", "template/verification/README.md", "template/TESTER.md"]],
-  ["Tools and wiring", ["docs/software.md", "docs/wiring.md", "scenarios/README.md", "docs/spec/scenario_design.md", "docs/spec/runner_design.md", "host/README.md", "host/examples/README.md", "scripts/README.md", "tools/README.md"]],
+docs = [
+  "template/README.md",
+  "docs/demo_new_protocol.md",
+  "template/protocol/README.md",
+  "template/verification/README.md",
+  "template/TESTER.md",
+  "docs/software.md",
+  "docs/wiring.md",
+  "scenarios/README.md",
+  "docs/spec/scenario_design.md",
+  "docs/spec/runner_design.md",
+  "host/README.md",
+  "host/examples/README.md",
+  "scripts/README.md",
+  "tools/README.md",
 ]
 
 [[group]]
@@ -97,11 +133,24 @@ nav_summary = "what was checked, how, how to run it again, and what is still ope
 to = ["limits", "decisions"]
 at = [2, 1]
 atm = [1, 4]
-sections = [
-  ["", ["docs/verification.md", "docs/spec/verif_plan.md", "test/README.md"]],
-  ["Formal proofs", ["formal/README.md", "formal/PLAN.md", "formal/RESULTS.md"]],
-  ["Linux drivers and faults", ["docs/driver_bench.md", "tools/driver_bench/README.md", "tools/driver_bench/runs.md"]],
-  ["Design notes", ["docs/spec/rnd_design.md", "docs/spec/margin_design.md", "docs/spec/sigrok_check.md", "docs/spec/arp_tap_design.md", "docs/spec/eth_rx_kit.md", "docs/spec/signoff_extras_design.md"]],
+docs = [
+  "docs/verification.md",
+  "docs/spec/verif_plan.md",
+  "test/README.md",
+  "sw/indep/README.md",
+  "formal/README.md",
+  "formal/PLAN.md",
+  "formal/RESULTS.md",
+  "docs/driver_bench.md",
+  "tools/driver_bench/README.md",
+  "tools/driver_bench/runs.md",
+  "tools/driver_bench/repro/README.md",
+  "docs/spec/rnd_design.md",
+  "docs/spec/margin_design.md",
+  "docs/spec/sigrok_check.md",
+  "docs/spec/arp_tap_design.md",
+  "docs/spec/eth_rx_kit.md",
+  "docs/spec/signoff_extras_design.md",
 ]
 
 [[group]]
@@ -111,10 +160,19 @@ nav_summary = "how the RTL became a layout: flow, settings, tools and CI"
 to = ["verification", "downloads"]
 at = [1, 1]
 atm = [1, 3]
-sections = [
-  ["", ["docs/implementation.md", "docs/timing.md", "docs/power.md", "docs/area.md", "docs/log_index.md"]],
-  ["Studies and data", ["docs/scenarios/README.md", "docs/spec/cycles_design.md", "docs/spec/power_matrix_design.md", "docs/spec/flow_sweep.md", "docs/spec/sdc_review.md"]],
-  ["Sign-off reports", ["files/README.md", "files/*"]],
+docs = [
+  "docs/implementation.md",
+  "docs/timing.md",
+  "docs/power.md",
+  "docs/area.md",
+  "docs/log_index.md",
+  "docs/scenarios/README.md",
+  "docs/spec/cycles_design.md",
+  "docs/spec/power_matrix_design.md",
+  "docs/spec/flow_sweep.md",
+  "docs/spec/sdc_review.md",
+  "files/README.md",
+  "files/*",
 ]
 
 [[group]]
@@ -124,7 +182,10 @@ nav_summary = "who did what, how it was checked, the tokens used, and where the 
 to = []
 at = [2, 3]
 atm = [1, 0]
-sections = [["", ["docs/ai_usage.md", "docs/ai/prompt-list/prompts.md"]]]
+docs = [
+  "docs/ai_usage.md",
+  "docs/ai/prompt-list/prompts.md",
+]
 
 [[group]]
 key = "decisions"
@@ -133,7 +194,10 @@ nav_summary = "every design choice with its reason and the rejected option, and 
 to = []
 at = [2, 2]
 atm = [1, 2]
-sections = [["", ["docs/decisions.md", "docs/bugs.md"]]]
+docs = [
+  "docs/decisions.md",
+  "docs/bugs.md",
+]
 
 [[group]]
 key = "story"
@@ -142,7 +206,11 @@ nav_summary = "the whole project in time order, and where we had to go back"
 to = ["decisions", "ai"]
 at = [1, 3]
 atm = [1, 1]
-sections = [["", ["docs/story.md"]], ["History", ["docs/history/README.md", "docs/history/*"]]]
+docs = [
+  "docs/story.md",
+  "docs/history/README.md",
+  "docs/history/*",
+]
 
 [[group]]
 key = "limits"
@@ -151,7 +219,10 @@ nav_summary = "what is not claimed for Cleo, and why"
 to = []
 at = [3, 2]
 atm = [1, 5]
-sections = [["", ["docs/limits.md", "docs/spec/backlog.md"]]]
+docs = [
+  "docs/limits.md",
+  "docs/spec/backlog.md",
+]
 
 [[group]]
 key = "gallery"
@@ -160,7 +231,12 @@ nav_summary = "all diagrams, and a waveform of every protocol from simulator rec
 to = []
 at = [4, 1]
 atm = [0, 5]
-sections = [["", ["docs/waveforms.md"]], ["The drawings as files", ["diagrams/README.md", "diagrams/gen/README.md", "diagrams/template/README.md"]]]
+docs = [
+  "docs/waveforms.md",
+  "diagrams/README.md",
+  "diagrams/gen/README.md",
+  "diagrams/template/README.md",
+]
 
 [[group]]
 key = "downloads"
@@ -169,14 +245,13 @@ nav_summary = "release files, instruction set card and videos"
 to = []
 at = [1, 2]
 atm = [1, 6]
-sections = []
+docs = []
 
-# short names for the menu, where the title of the page is long or missing
+# short names for the sidebar, where the title of a document is long or missing
 [labels]
 "README.md" = "Project README"
 "docs/writeup.md" = "Write-up"
 "docs/info.md" = "Datasheet"
-"docs/README.md" = "Guide to the docs"
 "docs/misc.md" = "Notes on runs and history"
 "docs/spec/requirements.md" = "Requirements"
 "docs/spec/README.md" = "About the specification"
@@ -202,6 +277,7 @@ sections = []
 "docs/spec/programs/f12_design.md" = "Family 12"
 "docs/spec/programs/fault_design.md" = "Fault injection"
 "docs/spec/programs/i2c_options_design.md" = "I2C options"
+"docs/spec/programs/joybus_dev_design.md" = "Joybus controller"
 "docs/spec/programs/lpc_design.md" = "LPC"
 "docs/spec/programs/maple_design.md" = "SEGA Maple"
 "docs/spec/programs/measure_design.md" = "Measurement"
@@ -256,3 +332,8 @@ sections = []
 "docs/spec/backlog.md" = "Backlog of ideas"
 "docs/story.md" = "Story"
 "diagrams/README.md" = "All diagrams"
+"docs/demo_new_protocol.md" = "Demo: a new protocol"
+"sw/indep/README.md" = "Independent model"
+"tools/driver_bench/repro/README.md" = "Driver findings without Cleo"
+"docs/protocols.md#8-flexibility-trial" = "Flexibility trial"
+"docs/protocols.md#9-flexibility-trial-pool-status-of-all-25" = "The pool of 25"

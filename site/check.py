@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Check _site/: every internal link, #anchor, image and script; links to files on GitHub; every old address of the gallery. No network.
+"""Check _site/: every internal link, #anchor, image and script; links to files on GitHub; every old address of the gallery and of the documents. No network.
 
 Old addresses: the links to the gallery in JS-PE (its whole history of links: the built commit), anchors.txt, and every file the old site served.
 """
+import html
 import html.parser
 import json
 import multiprocessing
@@ -101,6 +102,23 @@ def main():
     for page in info["pages"]:
         if page not in got:
             err.append(f"{page} was not written")
+            continue
+        text = (OUT / page).read_text()
+        side = re.search(r'<nav class="side".*?</nav>', text, re.S)[0]
+        err += [f"{page}: the sidebar names {i}, which is not on the page" for i in re.findall(r'href="#([^"]+)"', side) if html.unescape(i) not in ids[page]]
+        if side.count("aria-current") != 1:
+            err.append(f"{page}: the sidebar does not mark the page")
+    # a page is made of the nodes and nothing else: every other .html leads on, or is the cover or the error page
+    err += [f"{p}: not a page of the map" for p in got if p not in info["pages"] and p not in info["moved"] and p not in ("index.html", "404.html")]
+    for page, to in info["moved"].items():
+        for name, t in to.items():
+            why = target(page, t)
+            if why:
+                err.append(f"old page {page}#{name} leads to {t}: {why}")
+    for page in got:
+        for old_text in (r"Built from <a", r"Source: <a[^>]*>docs/[^<]*</a> at ", r"How this site is made", r"One small chip that becomes"):
+            if page != "ai/index.html" and re.search(old_text, (OUT / page).read_text()):    # ai/ has the prompts as they were typed
+                err.append(f"{page} has the text: {old_text}")
 
     # old addresses
     old = set(re.findall(r"cleo-gallery/?([^\s\"'<>)`|\]]*)", "\n".join(re.findall(r"https?://notcleo\.github\.io/cleo-gallery[^\s\"'<>)`|\]]*",
@@ -110,7 +128,12 @@ def main():
     cover, miss = ids["index.html"], []
     for o in jspe | listed:
         path, _, frag = o.partition("#")
-        ok = (OUT / (path or "index.html")).is_file() if not frag else frag in ids["gallery/index.html"] and (frag not in cover) and not path
+        if path in info["moved"]:
+            ok = target(path, info["moved"][path].get(frag) or info["moved"][path][""].split("#")[0] + "#" + frag) is None
+        elif path:
+            ok = target("index.html", o) is None
+        else:
+            ok = not frag or frag in ids["gallery/index.html"] and frag not in cover
         if not ok:
             miss.append(o)
     served = [f for f in git(ROOT, "ls-files").splitlines() if not f.startswith(("site/", ".git", "site.sh"))]

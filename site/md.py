@@ -4,6 +4,7 @@ import re
 import unicodedata
 
 from markdown_it import MarkdownIt
+from markdown_it.token import Token
 from mdit_py_plugins.tasklists import tasklists_plugin
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
@@ -100,6 +101,7 @@ class Renderer:
                   re.findall(r"""([\w:-]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+)))?""", rest) if k.lower() in ATTRS}
             if name == "img":
                 return self.img(at)
+            at.update({k: self.name(at[k]) for k in ("id", "name") if at.get(k)})
             if "href" in at:
                 at["href"] = self.link(at["href"])
             if "srcset" in at:
@@ -119,17 +121,49 @@ class Renderer:
                 del kids[:2]
                 kids[:0] = self.md.parseInline(f"**{m[1].capitalize()}**<br>")[0].children
 
-    def __call__(self, text):
-        """-> html, headings [(level, slug, text)]"""
-        toks, slugs, heads = self.md.parse(text), Slugs(), []
+    @staticmethod
+    def section(toks, ids, name):
+        """first and last + 1 token of the section with this anchor, with the <a id> lines above its heading"""
+        def above(i):
+            while i and (toks[i - 1].type == "html_block" and re.fullmatch(r"(\s*<a (id|name)=\S+></a>)+\s*", toks[i - 1].content) or
+                         toks[i - 1].type == "paragraph_close" and re.fullmatch(r"(\s*<a (id|name)=\S+></a>)+\s*", toks[i - 2].content)):
+                i -= 1 if toks[i - 1].type == "html_block" else 3
+            return i
+        tops = [i for i, t in enumerate(toks) if t.type == "heading_open" and t.level == 0]
+        i = next(i for i in tops if ids[i] == name)
+        return above(i), i, above(next((j for j in tops if j > i and toks[j].tag <= toks[i].tag), len(toks)))
+
+    def __call__(self, text, name=lambda i: i, take=None, moved={}, level=1, root=True):
+        """-> html, headings [(level, id, title)]
+        name(id) gives the id on the page. take: only the section with this anchor. moved {anchor: html}: that text stands in place of the section.
+        level: heading level of the first heading, the others follow it. root=False leaves the first heading out."""
+        self.name = name
+        toks, slugs = self.md.parse(text), Slugs()
         self.alerts(toks)
+        ids = {i: slugs(plain(toks[i + 1]).strip()) for i, t in enumerate(toks) if t.type == "heading_open"}
+        for i, s in ids.items():
+            toks[i].attrs["id"] = name(s)
+        cut = []
+        if take:
+            a, _, b = self.section(toks, ids, take)
+            cut = [(b, len(toks), None), (0, a, None)]
+        for s, instead in moved.items():
+            _, h, b = self.section(toks, ids, s)
+            cut.append((h + 3, b, instead))
+        for a, b, instead in sorted(cut, key=lambda c: c[:2], reverse=True):
+            toks[a:b] = [Token("html_block", "", 0, content=instead)] if instead else []
+        opens = [i for i, t in enumerate(toks) if t.type == "heading_open"]
+        if opens:
+            shift = level - int(toks[opens[0]].tag[1])
+            if not root:
+                del toks[opens[0]:opens[0] + 3]
+        heads = []
         for i, t in enumerate(toks):
             if t.type == "heading_open":
-                title = plain(toks[i + 1]).strip()
-                t.attrs["id"] = slugs(title)
-                heads.append((int(t.tag[1]), t.attrs["id"], title))
+                t.tag = f"h{min(6, max(2, int(t.tag[1]) + shift))}"
+                heads.append((int(t.tag[1]), t.attrs["id"], plain(toks[i + 1]).strip()))
             elif t.type == "heading_close":
-                t.meta["perma"] = heads[-1]
+                t.tag, t.meta["perma"] = f"h{heads[-1][0]}", heads[-1]
             for k in t.children or []:
                 if k.type == "link_open":
                     k.attrs["href"] = self.link(k.attrs["href"])

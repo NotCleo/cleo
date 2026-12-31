@@ -1,5 +1,6 @@
 /* loaded only without JavaScript: the buttons that need it go, and the menu of small screens stands in the page */
 .top :is(.menu, .find, .theme) { display: none; }
+.side li li ul { display: block; }
 @media (max-width: 860px) {
   .side { position: static; width: auto; visibility: visible; transform: none; max-height: 60vh; padding: 10px 6px; border-right: 0; border-bottom: 1px solid var(--line); }
   .side > ul { display: flex; flex-wrap: wrap; }

@@ -352,7 +352,7 @@ def main():
                     ids.append(i)
     json.dump(sig, open(os.path.join(HERE, "signals.json"), "w"), indent=1, ensure_ascii=False)
     with open(os.path.join(HERE, "../anchors.txt"), "w") as f:
-        f.write("# id, kind, title (or the id it is the same place as). Address: https://notcleo.github.io/cleo-gallery/#<id>. Written by waves/signals.py\n")
+        f.write("# id, kind, title (or the id it is the same place as). Address: https://notcleo.github.io/cleo/#<id>. Written by waves/signals.py\n")
         order = {"section": 0, "protocol": 1, "same as": 2, "panel": 3, "diagram": 4}
         f.write("\n".join(sorted(lines, key=lambda x: order[x.split("\t")[1]])) + "\n")
     print(collections.Counter(x.split("\t")[1] for x in lines), sum(len(e["signals"]) for e in sig.values()), "signal rows")

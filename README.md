@@ -1,6 +1,6 @@
 # Cleo: the project website
 
-The website of [Cleo](https://github.com/NotCleo/JS-PE), a programmable protocol emulator chip: https://notcleo.github.io/cleo-gallery/
+The website of [Cleo](https://github.com/NotCleo/JS-PE), a programmable protocol emulator chip: https://notcleo.github.io/cleo/
 
 The start page is a map of the project. Each node of the map opens one page with everything on its subject: the documents of JS-PE that belong to it, made from their Markdown at build time, or the gallery of diagrams and waveforms.
 
@@ -22,14 +22,15 @@ The start page is a map of the project. Each node of the map opens one page with
 
 ## Old addresses
 
-In December 2026 every document had a page of its own, such as `docs/architecture.html`. These addresses, with their `#anchors`, lead to the same text on the page of its node.
+- Until January 2027 the site was `https://notcleo.github.io/cleo-gallery/`. The repository [cleo-gallery](https://github.com/NotCleo/cleo-gallery) now only sends each of its addresses, with the `#anchor`, to the same path under `/cleo/`.
+- In December 2026 every document had a page of its own, such as `docs/architecture.html`. These addresses, with their `#anchors`, lead to the same text on the page of its node. The numbers that the documents have since January 2027 are not in them.
 
-The gallery was the start page until December 2026. It is now `gallery/`. `https://notcleo.github.io/cleo-gallery/#<id>` still works: the start page sends every `#id` on to `gallery/#id`. Without JavaScript it cannot do that; it then says to open `gallery/` and add the `#id` there. All files of this repository are served at their old addresses.
+- The gallery was the start page until December 2026. It is now `gallery/`. `https://notcleo.github.io/cleo/#<id>` still works: the start page sends every `#id` on to `gallery/#id`. Without JavaScript it cannot do that; it then says to open `gallery/` and add the `#id` there. All files of this repository are served at their old addresses.
 
 ## The gallery's files
 
 - `index.html`: texts of the gallery: the sections with their fixed ids, intros and links to the docs of JS-PE. `site/gallery.py` puts them, the pictures of `manifest.json` and the waveforms of `waves/waves.json` and `waves/signals.json` into `gallery/`. The file also still works as a page of its own.
-- `anchors.txt`: every id that can be linked to, `https://notcleo.github.io/cleo-gallery/#<id>`. Ids are not renamed: an old one stays as a second id of the same place.
+- `anchors.txt`: every id that can be linked to, `https://notcleo.github.io/cleo/#<id>`. Ids are not renamed: an old one stays as a second id of the same place.
 - `video/cleo_history.mp4`, `video/cleo_history.gif`, `video/history_poster.jpg`: Gource video of JS-PE's commit history (2x speed, 1920x1080) and its 480 px preview GIF; made by hand, not by `build.sh`; embedded at the top of the page.
 - `video/cleo_diagrams.mp4`: highlights (the `highlights` list in `gallery.json`), 10 s each, 1920x1080; embedded on the page.
 - `build.sh [SRC]`: copies the PNGs and their list from JS-PE's `diagrams/` (default `../JS-PE/diagrams`; the repository holds only SVGs, so first run `python3 diagrams/gen/run.py && python3 diagrams/gen/package.py` there for `_registry.json` and `build/png/`) and rewrites `img/`, `manifest.json` and the video. Needs python3 and ffmpeg with libx264 (`FFMPEG=<path>` to choose one).

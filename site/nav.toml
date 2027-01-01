@@ -7,8 +7,8 @@
 # A .md of JS-PE that no line matches goes to the end of Overview, with a warning.
 
 repo = "https://github.com/NotCleo/JS-PE"
-site_repo = "https://github.com/NotCleo/cleo-gallery"
-site_url = "https://notcleo.github.io/cleo-gallery/"
+site_repo = "https://github.com/NotCleo/cleo"
+site_url = "https://notcleo.github.io/cleo/"
 
 # not on the site: instructions for tools, the work log, a form with blanks, the index of the docs folder. Links to them go to GitHub.
 skip = [".claude/", ".github/", "CLAUDE.md", "PROGRESS.md", "sw/trial/template/", "docs/README.md"]
@@ -30,12 +30,12 @@ to = ["architecture", "story"]
 at = [0, 1]
 atm = [0, 0]
 docs = [
-  "docs/writeup.md",
+  "docs/01_writeup.md",
   "README.md",
   "docs/info.md",
-  "docs/applications.md",
+  "docs/02_applications.md",
   "docs/spec/requirements.md",
-  "docs/misc.md",
+  "docs/24_misc.md",
 ]
 
 [[group]]
@@ -46,10 +46,11 @@ to = ["isa", "implementation"]
 at = [1, 0]
 atm = [0, 1]
 docs = [
-  "docs/architecture.md",
+  "docs/03_architecture.md",
   "docs/spec/README.md",
   "docs/spec/arch.md",
   "docs/spec/hostif.md",
+  "docs/spec/entry_points.md",
   "docs/spec/pins.md",
   "docs/spec/memmap.md",
   "docs/spec/eth_rx.md",
@@ -66,7 +67,7 @@ to = ["protocols"]
 at = [2, 0]
 atm = [0, 2]
 docs = [
-  "docs/isa.md",
+  "docs/04_isa.md",
   "docs/spec/isa.md",
   "sw/README.md",
 ]
@@ -79,7 +80,8 @@ to = ["trial", "verification", "try"]
 at = [3, 0]
 atm = [0, 3]
 docs = [
-  "docs/protocols.md",
+  "docs/05_protocols.md",
+  "docs/12_budgets.md",
   "docs/spec/programs/README.md",
   "docs/spec/programs/*",
 ]
@@ -92,8 +94,8 @@ to = []
 at = [4, 0]
 atm = [0, 6]
 docs = [
-  "docs/protocols.md#8-flexibility-trial",
-  "docs/protocols.md#9-flexibility-trial-pool-status-of-all-25",
+  "docs/05_protocols.md#8-flexibility-trial",
+  "docs/05_protocols.md#9-flexibility-trial-pool-status-of-all-25",
   "docs/spec/programs/tdm_design.md",
   "docs/spec/programs/lpc_design.md",
   "docs/spec/programs/em4100_design.md",
@@ -111,15 +113,20 @@ at = [3, 1]
 atm = [0, 4]
 docs = [
   "template/README.md",
-  "docs/demo_new_protocol.md",
+  "docs/10_demo_new_protocol.md",
+  "docs/11_demo_hotswap.md",
   "template/protocol/README.md",
   "template/verification/README.md",
   "template/TESTER.md",
-  "docs/software.md",
-  "docs/wiring.md",
+  "docs/22_software.md",
+  "docs/07_wiring.md",
   "scenarios/README.md",
   "docs/spec/scenario_design.md",
   "docs/spec/runner_design.md",
+  "docs/spec/hotswap_design.md",
+  "fpga/README.md",
+  "fpga/steps.md",
+  "fpga/constr/digilent/README.md",
   "host/README.md",
   "host/examples/README.md",
   "scripts/README.md",
@@ -134,14 +141,14 @@ to = ["limits", "decisions"]
 at = [2, 1]
 atm = [1, 4]
 docs = [
-  "docs/verification.md",
+  "docs/08_verification.md",
   "docs/spec/verif_plan.md",
   "test/README.md",
   "sw/indep/README.md",
   "formal/README.md",
   "formal/PLAN.md",
   "formal/RESULTS.md",
-  "docs/driver_bench.md",
+  "docs/09_driver_bench.md",
   "tools/driver_bench/README.md",
   "tools/driver_bench/runs.md",
   "tools/driver_bench/repro/README.md",
@@ -161,11 +168,11 @@ to = ["verification", "downloads"]
 at = [1, 1]
 atm = [1, 3]
 docs = [
-  "docs/implementation.md",
-  "docs/timing.md",
-  "docs/power.md",
-  "docs/area.md",
-  "docs/log_index.md",
+  "docs/13_implementation.md",
+  "docs/06_timing.md",
+  "docs/15_power.md",
+  "docs/14_area.md",
+  "docs/23_log_index.md",
   "docs/scenarios/README.md",
   "docs/spec/cycles_design.md",
   "docs/spec/power_matrix_design.md",
@@ -183,7 +190,7 @@ to = []
 at = [2, 3]
 atm = [1, 0]
 docs = [
-  "docs/ai_usage.md",
+  "docs/21_ai_usage.md",
   "docs/ai/prompt-list/prompts.md",
 ]
 
@@ -195,8 +202,8 @@ to = []
 at = [2, 2]
 atm = [1, 2]
 docs = [
-  "docs/decisions.md",
-  "docs/bugs.md",
+  "docs/18_decisions.md",
+  "docs/19_bugs.md",
 ]
 
 [[group]]
@@ -207,7 +214,7 @@ to = ["decisions", "ai"]
 at = [1, 3]
 atm = [1, 1]
 docs = [
-  "docs/story.md",
+  "docs/20_story.md",
   "docs/history/README.md",
   "docs/history/*",
 ]
@@ -220,7 +227,7 @@ to = []
 at = [3, 2]
 atm = [1, 5]
 docs = [
-  "docs/limits.md",
+  "docs/17_limits.md",
   "docs/spec/backlog.md",
 ]
 
@@ -232,7 +239,7 @@ to = []
 at = [4, 1]
 atm = [0, 5]
 docs = [
-  "docs/waveforms.md",
+  "docs/16_waveforms.md",
   "diagrams/README.md",
   "diagrams/gen/README.md",
   "diagrams/template/README.md",
@@ -249,10 +256,17 @@ docs = []
 
 # short names for the sidebar, where the title of a document is long or missing
 [labels]
+"docs/11_demo_hotswap.md" = "Demo: change one protocol"
+"docs/12_budgets.md" = "Budgets and combinations"
+"docs/spec/entry_points.md" = "Entry points"
+"docs/spec/hotswap_design.md" = "Hot swap, design note"
+"fpga/README.md" = "FPGA prototype"
+"fpga/steps.md" = "FPGA, step by step"
+"fpga/constr/digilent/README.md" = "Board constraint files"
 "README.md" = "Project README"
-"docs/writeup.md" = "Write-up"
+"docs/01_writeup.md" = "Write-up"
 "docs/info.md" = "Datasheet"
-"docs/misc.md" = "Notes on runs and history"
+"docs/24_misc.md" = "Notes on runs and history"
 "docs/spec/requirements.md" = "Requirements"
 "docs/spec/README.md" = "About the specification"
 "docs/spec/arch.md" = "Architecture spec"
@@ -263,7 +277,7 @@ docs = []
 "docs/spec/eth_rtl_design.md" = "Ethernet block, first design"
 "docs/spec/pio_link_design.md" = "Faster host link"
 "src_hardcaml/README.md" = "Hardcaml port"
-"docs/isa.md" = "Instruction set"
+"docs/04_isa.md" = "Instruction set"
 "docs/spec/isa.md" = "Instruction set spec"
 "sw/README.md" = "Assembler and simulator"
 "docs/spec/programs/README.md" = "Program sizes"
@@ -300,7 +314,7 @@ docs = []
 "tools/README.md" = "Tool versions"
 "docs/spec/verif_plan.md" = "Verification plan"
 "test/README.md" = "Chip simulation"
-"docs/driver_bench.md" = "Driver bench"
+"docs/09_driver_bench.md" = "Driver bench"
 "tools/driver_bench/README.md" = "Run the driver bench"
 "tools/driver_bench/runs.md" = "Every driver bench run"
 "formal/README.md" = "Formal proofs"
@@ -312,7 +326,7 @@ docs = []
 "docs/spec/arp_tap_design.md" = "Linux ARP"
 "docs/spec/eth_rx_kit.md" = "Ethernet test kit"
 "docs/spec/signoff_extras_design.md" = "Power, SDF, equivalence"
-"docs/log_index.md" = "CI runs"
+"docs/23_log_index.md" = "CI runs"
 "docs/scenarios/README.md" = "Scenario data"
 "docs/spec/cycles_design.md" = "Cycle counts"
 "docs/spec/power_matrix_design.md" = "Power per scenario"
@@ -321,8 +335,8 @@ docs = []
 "files/README.md" = "All flow steps"
 "files/29_TT_PRECHECK/reports/results.md" = "29 Precheck report"
 "docs/ai/prompt-list/prompts.md" = "Prompts"
-"docs/decisions.md" = "Decisions"
-"docs/bugs.md" = "Bugs and mistakes"
+"docs/18_decisions.md" = "Decisions"
+"docs/19_bugs.md" = "Bugs and mistakes"
 "docs/history/README.md" = "About these pages"
 "docs/history/arch_candidates.md" = "Architecture candidates"
 "docs/history/review.md" = "Review of the spec"
@@ -330,10 +344,10 @@ docs = []
 "docs/history/rtl_review.md" = "Review of the RTL"
 "docs/history/sram_retry.md" = "Memory macro, second try"
 "docs/spec/backlog.md" = "Backlog of ideas"
-"docs/story.md" = "Story"
+"docs/20_story.md" = "Story"
 "diagrams/README.md" = "All diagrams"
-"docs/demo_new_protocol.md" = "Demo: a new protocol"
+"docs/10_demo_new_protocol.md" = "Demo: a new protocol"
 "sw/indep/README.md" = "Independent model"
 "tools/driver_bench/repro/README.md" = "Driver findings without Cleo"
-"docs/protocols.md#8-flexibility-trial" = "Flexibility trial"
-"docs/protocols.md#9-flexibility-trial-pool-status-of-all-25" = "The pool of 25"
+"docs/05_protocols.md#8-flexibility-trial" = "Flexibility trial"
+"docs/05_protocols.md#9-flexibility-trial-pool-status-of-all-25" = "The pool of 25"

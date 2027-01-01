@@ -154,7 +154,7 @@ for r in reg:
     paths = o.get("sources") or ([r["source"]] if r.get("source") else []) or text_sources(text) or \
         [f"docs/spec/programs/{p}" for p in dict.fromkeys(re.findall(r"\b(\w+\.s)\b", r["title"]))]
     if spice and not o.get("sources"):
-        paths = ["docs/wiring.md#9-schematics-and-wiring-guides"] + [f"diagrams/{r['folder']}/{r['name']}{x}" for x in (".asc", ".cir")]
+        paths = ["docs/07_wiring.md#9-schematics-and-wiring-guides"] + [f"diagrams/{r['folder']}/{r['name']}{x}" for x in (".asc", ".cir")]
     paths = [section_of(text, p, o.get("doc_section", {}).get(p)) if p.endswith(".md") else p for p in dict.fromkeys(paths)]
     paths = list(dict.fromkeys(docs.get(p, p) for p in paths))
     for path in list(paths):

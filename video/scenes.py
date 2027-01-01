@@ -268,7 +268,7 @@ BLK = {  # name: (box, colour of the layout map, title, sub, name on the map, sp
 ORDER3 = [("pins", 8.0), ("host", 8.8), ("fifo", 9.4), ("sram", 10.0), ("feed", 10.5), ("e0", 11.0), ("e1", 11.2), ("e2", 11.4), ("e3", 11.6), ("shared", 12.6), ("eth", 13.2)]
 EX = [1190 + 124 * i for i in range(4)]
 P_, L_, F_, A_ = "#4CC38A", LIME, HOST, PNK
-WIRES3 = [  # (points, colour), as in JS-PE docs/architecture.md section 2; the short drops first, then the bus they join
+WIRES3 = [  # (points, colour), as in JS-PE docs/03_architecture.md section 2; the short drops first, then the bus they join
     ([(1070, 270), (1070, 336)], P_), ([(1796, 270), (1796, 336)], MAG)] + [([(x + 55, 270), (x + 55, 336)], P_) for x in EX] + [
     ([(1070, 456), (1070, 500)], F_), ([(1070, 650), (1070, 590)], F_), ([(1190, 700), (1150, 700)], A_),
     ([(1150, 425), (1170, 425), (1170, 666), (1190, 666)], A_), ([(1712, 425), (1692, 425), (1692, 684), (1672, 684)], MAG), ([(1796, 456), (1796, 500)], MAG),
@@ -1030,7 +1030,7 @@ def scene1(c, t):
 def scene9(c, t):
     text(c, W / 2, 330, "Cleo", 110, TEXT, "b", seg(t, 0.1, 0.6), "c")
     text(c, W / 2, 400, "Semper Mutans, Semper Idem", 38, ACC, "s", seg(t, 0.3, 0.8), "c")
-    for i, (n, u) in enumerate((("source", "github.com/NotCleo/JS-PE"), ("gallery", "notcleo.github.io/cleo-gallery"), ("start here", "template/README.md"))):
+    for i, (n, u) in enumerate((("source", "github.com/NotCleo/JS-PE"), ("gallery", "notcleo.github.io/cleo"), ("start here", "template/README.md"))):
         k, y = seg(t, 0.7 + 0.3 * i, 1.2 + 0.3 * i), 500 + 118 * i
         rr(c, 480, y, 960, 96, 14, CARD, ACC if i == 2 else LINE, 2 if i == 2 else 1.5, k, k)
         text(c, 520, y + 59, n, 28, SUB, "m", k)

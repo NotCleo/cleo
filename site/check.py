@@ -75,7 +75,7 @@ def main():
 
     def target(page, link):
         u = urlsplit(link)
-        path = u.path.removeprefix("/cleo-gallery/") if u.path.startswith("/cleo-gallery/") else posixpath.join(posixpath.dirname(page), unquote(u.path)) if u.path else page
+        path = u.path.removeprefix("/cleo/") if u.path.startswith("/cleo/") else posixpath.join(posixpath.dirname(page), unquote(u.path)) if u.path else page
         path = posixpath.normpath(path) if path else "."
         if (OUT / path).is_dir():
             path = posixpath.normpath(posixpath.join(path, "index.html"))
@@ -121,8 +121,8 @@ def main():
                 err.append(f"{page} has the text: {old_text}")
 
     # old addresses
-    old = set(re.findall(r"cleo-gallery/?([^\s\"'<>)`|\]]*)", "\n".join(re.findall(r"https?://notcleo\.github\.io/cleo-gallery[^\s\"'<>)`|\]]*",
-              git(JSPE, "grep", "-hIE", r"notcleo\.github\.io/cleo-gallery", info["commit"])))))
+    old = set(re.findall(r"/cleo(?:-gallery)?/([^\s\"'<>)`|\]]*)", "\n".join(re.findall(r"https?://notcleo\.github\.io/cleo(?:-gallery)?/[^\s\"'<>)`|\]]*",
+              git(JSPE, "grep", "-hIE", r"notcleo\.github\.io/cleo(-gallery)?/", info["commit"])))))
     jspe = {o.rstrip(".,;:") for o in old if not o.endswith("-")}   # "-": the start of an address in a script
     listed = {"#" + l.split("\t")[0] for l in (ROOT / "anchors.txt").read_text().splitlines() if l and not l.startswith("#")}
     cover, miss = ids["index.html"], []

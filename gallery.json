@@ -98,7 +98,7 @@
    "sources": [
     "docs/03_architecture.md#13-concept-diagrams"
    ],
-   "title": "Case 3: hard IP missing, physical interface present (Cleo fills the IP)"
+   "title": "Case 3 (hard IP missing, physical interface present): Cleo fills the IP"
   },
   "cleo_case_b": {
    "description": "The board has neither the protocol block nor the line parts, for example for 10BASE-T. A Pmod carries only the analog parts. The program eth_tx.s Manchester-codes the frames from memory, and the jspe_eth_rx block decodes received frames and checks the CRC-32.",
@@ -106,7 +106,7 @@
     "docs/03_architecture.md#13-concept-diagrams",
     "docs/07_wiring.md#4-ethernet-10base-t-pmod-simulation-only"
    ],
-   "title": "Case 4: hard IP and physical interface missing (Cleo plus a breakout Pmod)"
+   "title": "Case 4 (hard IP and physical interface missing): Cleo plus a breakout Pmod"
   },
   "cleo_load": {
    "description": "The PC assembles the program. The RP2350 then syncs the link, writes the memory and reads it back, sets the pads and starts the engines together.",

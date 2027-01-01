@@ -388,7 +388,7 @@ class Site:
         out = ('<div class="md">' + h2("release", "Release") + f'<p><a href="{E(rel["html_url"])}">{E(rel["name"])}</a>' + (f', tag <code>{E(rel["tag_name"])}</code>' if rel["tag_name"] else "") + "</p>" +
                (f"{t}{rows}</tbody></table></div>" if rows else "") + h2("card-and-videos", "Card and videos") + f"{t}{here}</tbody></table></div>"
                f'{h2("source", "Source")}{md.code(f"git clone {REPO}" + (f" && cd JS-PE && git checkout {self.ref}" if self.tag else ""), "sh")}'
-               f'<p><a href="{REPO}/archive/{self.at}.zip">ZIP of the source at {E(self.ref)}</a></p></div>\n')
+               f'<p><a href="{REPO}/archive/{self.at}.zip">ZIP of the source at {E(self.ref)}</a>. It has no git history: <code>./cleo.sh check</code> leaves out three of its parts there. The full check needs the git clone above.</p></div>\n')
         self.plain(g, out, [(2, "release", "Release"), (2, "card-and-videos", "Card and videos"), (2, "source", "Source")])
         return self.used
 

@@ -71,7 +71,7 @@
     },
     {
      "id": "cleo_case_a",
-     "title": "Case 3: hard IP missing, physical interface present (Cleo fills the IP)",
+     "title": "Case 3 (hard IP missing, physical interface present): Cleo fills the IP",
      "description": "The board has the line parts but no protocol block. The host loads a protocol program into Cleo, then sends and receives plain bytes over the host link.",
      "bullets": [],
      "light": "img/01_concepts/cleo_case_a.light.png",
@@ -87,7 +87,7 @@
     },
     {
      "id": "cleo_case_b",
-     "title": "Case 4: hard IP and physical interface missing (Cleo plus a breakout Pmod)",
+     "title": "Case 4 (hard IP and physical interface missing): Cleo plus a breakout Pmod",
      "description": "The board has neither the protocol block nor the line parts, for example for 10BASE-T. A Pmod carries only the analog parts. The program eth_tx.s Manchester-codes the frames from memory, and the jspe_eth_rx block decodes received frames and checks the CRC-32.",
      "bullets": [],
      "light": "img/01_concepts/cleo_case_b.light.png",

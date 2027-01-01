@@ -10,8 +10,8 @@ repo = "https://github.com/NotCleo/JS-PE"
 site_repo = "https://github.com/NotCleo/cleo"
 site_url = "https://notcleo.github.io/cleo/"
 
-# not on the site: instructions for tools, the work log, a form with blanks, the index of the docs folder. Links to them go to GitHub.
-skip = [".claude/", ".github/", "CLAUDE.md", "PROGRESS.md", "sw/trial/template/", "docs/README.md"]
+# not on the site: instructions for tools, the work log, a form with blanks, the index of the docs folder, ideas that were not built. Links to them go to GitHub.
+skip = [".claude/", ".github/", "CLAUDE.md", "PROGRESS.md", "sw/trial/template/", "docs/README.md", "docs/spec/backlog.md"]
 
 [home]
 title = "Cleo"
@@ -241,7 +241,6 @@ at = [3, 2]
 atm = [1, 5]
 docs = [
   "docs/17_limits.md",
-  "docs/spec/backlog.md",
 ]
 
 [[group]]
@@ -356,7 +355,6 @@ docs = []
 "docs/history/roadmap_v2.md" = "Roadmap v2"
 "docs/history/rtl_review.md" = "Review of the RTL"
 "docs/history/sram_retry.md" = "Memory macro, second try"
-"docs/spec/backlog.md" = "Backlog of ideas"
 "docs/20_story.md" = "Story"
 "diagrams/README.md" = "All diagrams"
 "docs/10_demo_new_protocol.md" = "Demo: a new protocol"

@@ -287,7 +287,7 @@ function waveforms(waves, signals, links) {
 
 Promise.all([getJson("manifest.json"), getJson("waves/waves.json"), getJson("waves/signals.json")]).then(([m, waves, signals]) => {
   const index = document.getElementById("index"), gallery = document.getElementById("gallery");
-  document.getElementById("meta").append(`${m.count} diagrams. Source: `,
+  document.getElementById("meta").append("Source: ",
     el("a", { href: "https://github.com/NotCleo/JS-PE", textContent: "NotCleo/JS-PE" }), ".");
   if (m.video) {
     const v = m.video;

@@ -73,7 +73,8 @@ def build(root, link, steps):
     fix = lambda t: re.sub(r'(href|src|poster)="([^"]+)"', lambda a: f'{a[1]}="{E(link(html.unescape(a[2])))}"', t)
     header = fix(re.search(r"<header>(.*?)</header>", page, re.S)[1])
     v = m["video"]
-    header = header.replace('<p id="meta"></p>', f'<p id="meta">{m["count"]} diagrams.</p>')
+    numbered = len(steps)                                # the diagrams with numbered steps in JS-PE's diagrams/README.md, the count of its README
+    header = header.replace('<p id="meta"></p>', f'<p id="meta">{numbered} numbered diagrams; also schematics, wiring guides, instruction formats and pictures of the layout.</p>')
     header = header.replace(" The page follows the light or dark setting of your system.", "")
     header += (f'<div class="video"><video src="../{v["src"]}" poster="../{v["poster"]}" controls preload="none" playsinline></video>'
                f'<p>This video shows {v["diagrams"]} of the diagrams in {v["seconds"]} s. <a href="../{v["src"]}" download="cleo_diagrams.mp4">Download the MP4</a></p></div>')

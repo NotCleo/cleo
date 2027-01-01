@@ -108,7 +108,7 @@ docs = [
 key = "try"
 title = "Try it"
 nav_summary = "from a fresh clone to your own protocol, step by step"
-to = ["gallery"]
+to = ["gallery", "sim"]
 at = [3, 1]
 atm = [0, 4]
 docs = [
@@ -124,6 +124,7 @@ docs = [
   "docs/spec/scenario_design.md",
   "docs/spec/runner_design.md",
   "docs/spec/hotswap_design.md",
+  "docs/spec/websim_design.md",
   "fpga/README.md",
   "fpga/steps.md",
   "fpga/constr/digilent/README.md",
@@ -131,6 +132,18 @@ docs = [
   "host/examples/README.md",
   "scripts/README.md",
   "tools/README.md",
+]
+
+# only on the map when JS-PE has web/sim/ at the commit that is shown; build.py makes this page from it
+[[group]]
+key = "sim"
+title = "Simulator"
+nav_summary = "the chip's own Verilog, running in your browser"
+to = []
+at = [4, 2]
+atm = [1, 7]
+docs = [
+  "web/sim/README.md",
 ]
 
 [[group]]

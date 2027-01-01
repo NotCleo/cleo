@@ -107,6 +107,14 @@ article.md > h2:first-child { font-size: 29px; border: 0; margin-top: 28px; padd
 .pager small { display: block; color: var(--muted); }
 .pager .next { margin-left: auto; text-align: right; }
 
+/* the simulator needs the width: the menu opens over the page */
+.wide .top .menu { display: grid; }
+.wide .side { width: min(310px, 86vw); visibility: hidden; transform: translateX(-100%); transition: transform .18s, visibility .18s; z-index: 19; }
+.wide.menu-open .side { visibility: visible; transform: none; box-shadow: 0 0 0 100vw rgb(10 14 18 / .45); }
+.wide > main { padding: 24px 24px 32px; }
+.wide .page { margin-left: 0; }
+.wide .page article.md { border-top: 3px solid var(--line); padding-top: 8px; }
+
 .home :is(code, kbd) { font-family: inherit; }
 
 .search { width: min(680px, calc(100vw - 24px)); max-height: min(76vh, 720px); margin: 10vh auto auto; padding: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); overflow: hidden; }

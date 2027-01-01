@@ -88,10 +88,13 @@ class Piece:
 class Site:
     def __init__(self, ref):
         self.src, self.sha, self.tag = source(ref)
+        self.extra = []                                         # pages of the simulator besides its first one
         self.ref, self.at = ref, ref if self.tag else self.sha     # a branch moves on: its links name the commit
         files = [str(p.relative_to(self.src)) for p in self.src.rglob("*") if p.is_file()]
         self.files = set(files)
         self.dirs = {posixpath.dirname(f) for f in files} | {str(d) for f in files for d in Path(f).parents}
+        if "web/sim/build.sh" not in self.files:                # a tag from before the simulator
+            GROUPS[:] = [dict(g, to=[t for t in g["to"] if t != "sim"]) for g in GROUPS if g["key"] != "sim"]
         self.docs = sorted(f for f in files if f.endswith(".md") and not f.startswith(tuple(CFG["skip"])))
         self.arrange()
 
@@ -314,9 +317,26 @@ class Site:
                              f'<i data-pagefind-meta="node:{g["key"]}/"></i><i data-pagefind-meta="at:{E(x.anchor)}"></i>{title}{body}</body></html>')
             if g["key"] == "gallery":
                 gal = text, heads
+            elif g["key"] == "sim":
+                self.simulator(g, text, heads)
             elif g["key"] != "downloads":
                 self.plain(g, text, heads)
         return gal
+
+    def simulator(self, g, text, heads):
+        """sim/: the static files that JS-PE's web/sim/build.sh makes; the part between its <!-- page --> marks goes into the frame of this site"""
+        out = OUT / "sim"
+        subprocess.run([self.src / "web/sim/build.sh", "-r", out], check=True, env={**os.environ, "JSPE_COMMIT": self.sha[:7]}, stdout=sys.stderr)
+        for f in sorted(out.glob("*.html")):
+            part = re.search(r"<!-- page -->\n(.*)<!-- /page -->", f.read_text(), re.S)[1]
+            name = re.search(r"<title>(.*?)</title>", f.read_text())[1]
+            page = f"sim/{f.name}"
+            if f.name == "index.html":
+                about = f'<div class="page sim-text"><div>\n{text}</div></div>'
+            else:
+                about, heads = "", []
+                self.extra.append(page)
+            self.write(page, self.shell(page, html.unescape(name), part + about, g["text"], "wide", '<link rel="stylesheet" href="sim.css">\n', "sim", heads))
 
     def plain(self, g, out, heads):
         page, i = g["key"] + "/index.html", GROUPS.index(g)
@@ -477,7 +497,7 @@ def main():
     if "docs/04_isa_card.pdf" in used:
         copy(site.src / "docs/04_isa_card.pdf", OUT / "docs/isa_card.pdf")    # its address until January 2027
     index(records)
-    pages = [g["key"] + "/index.html" for g in GROUPS]
+    pages = [g["key"] + "/index.html" for g in GROUPS] + site.extra
     (OUT / "build.json").write_text(json.dumps({"ref": site.ref, "commit": site.sha, "pages": pages, "moved": moved}, indent=1))
     for page, href in lost:
         print(f"warning: {page} links to {href}, which is not in JS-PE")

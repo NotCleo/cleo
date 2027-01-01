@@ -16,6 +16,7 @@ The start page is a map of the project. Each node of the map opens one page with
 
 - `nav.toml`: the nodes, their places and arrows on the map, and which documents of JS-PE are on which page, in reading order. A document is named nowhere else. One section of a document can stand on another page: `file.md#section`. A new document of JS-PE that is not listed goes to the end of Overview, with a warning.
 - `build.py`: fetches JS-PE, writes one page per node, copies the pictures they use, makes the search index (Pagefind). An `#anchor` keeps its name; when two documents of a page have the same one, the later gets the name of its document in front. Links to a document go to its place here, links to other files go to GitHub at the same commit or tag.
+- The page `sim/` is made by JS-PE's [web/sim/build.sh](https://github.com/NotCleo/JS-PE/blob/main/web/sim/README.md), with Docker; `build.py` only puts it into the frame of this site. A JS-PE tag without `web/sim/` has no simulator.
 - `md.py`: Markdown to HTML with GitHub's anchors. `gallery.py`: the drawings and waveforms of `gallery/`; the step lists of JS-PE's `diagrams/README.md` stand below their pictures. `graph.py`: the map.
 - `check.py`: every link, anchor and picture of `_site/`, that there is no page besides those of the map, and every old address.
 - `assets/`: styles, scripts, fonts (IBM Plex, with its licence). Nothing is loaded from other sites, except the CI badges of JS-PE's README, which come from GitHub.
